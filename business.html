@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-title="explore.shop">Local Business Portal</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/global.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+  <main class="page-main"><div class="container">
+    <div id="shop" class="card" role="status"></div>
+  </div></main>
+  <script type="module">
+    import { initNavbar } from './js/utils/ui.js';
+    import { t } from './js/utils/i18n.js';
+    import { getShops, getShop, el, summary, whatsappLink } from './js/services/discoverService.js';
+    await initNavbar('home');
+    const box = document.getElementById('shop');
+    const id = new URLSearchParams(location.search).get('id');
+    box.textContent = t('explore.loading');
+    const { data: s, error } = id ? await getShop(id) : { data: null };
+    function link(key, href) {
+      const a = el('a', t(key), 'btn btn-outline');
+      a.href = href; a.target = '_blank'; a.rel = 'noopener';
+      return a;
+    }
+    function section(key, lines) {
+      const list = el('ul');
+      list.append(...lines.map((x) => el('li', x)));
+      box.append(el('h2', t(key)), lines.length ? list : el('p', t('explore.none')));
+    }
+    function render() {
+      box.replaceChildren();
+      if (!s) { box.textContent = t(error ? 'explore.error' : 'explore.empty'); return; }
+      if (s.image_url) {
+        const img = el('img');
+        img.src = s.image_url; img.alt = s.name; img.style.maxWidth = '100%';
+        box.append(img);
+      }
+      const place = s.latitude != null && s.longitude != null ? `${s.latitude},${s.longitude}` : `${s.name}, ${s.address}`;
+      const actions = el('div', null, 'actions-row');
+      actions.append(link('explore.whatsapp', whatsappLink(s.whatsapp_number)),
+        link('explore.directions', `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place)}`));
+      box.append(el('h1', s.name), summary(s), el('p', s.description || ''), el('p', s.address), el('p', s.phone), actions);
+      const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+      section('explore.hours', [...s.business_hours].sort((a, b) => a.day - b.day).map((h) =>
+        `${t(`days.${h.day}`)}: ${h.is_closed ? t('explore.closed') : `${h.opens_at?.slice(0, 5)} - ${h.closes_at?.slice(0, 5)}`}`));
+      section('explore.catalogue', s.products.filter((p) => p.is_active).map((p) => `${p.name}: ₹${p.price} (${p.availability})`));
+      section('explore.offers', s.offers.filter((o) => o.starts_on <= today && o.ends_on >= today).map((o) => `${o.title}. ${o.description || ''}`));
+      section('explore.reviews', s.reviews.filter((r) => !r.is_hidden).map((r) => `${r.reviewer_name}, ${r.rating}★: ${r.comment || ''}`));
+    }
+    document.addEventListener('languagechange', render);
+    render();
+  </script>
+</body>
+</html>

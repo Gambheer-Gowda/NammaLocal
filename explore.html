@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-title="explore.title">Local Business Portal</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/global.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+  <main class="page-main"><div class="container">
+    <h1 data-i18n="explore.title">Explore shops</h1>
+    <div class="form-grid">
+      <div class="field"><label for="q" data-i18n="explore.search">Shop or product</label><input type="text" id="q"></div>
+      <div class="field"><label for="cat" data-i18n="explore.category">Category</label><select id="cat"></select></div>
+      <div class="field"><label for="loc" data-i18n="explore.locality">Locality</label><select id="loc"></select></div>
+    </div>
+    <p id="state" role="status" data-i18n="explore.loading">Loading...</p>
+    <div id="list"></div>
+  </div></main>
+  <script type="module">
+    import { initNavbar } from './js/utils/ui.js';
+    import { t } from './js/utils/i18n.js';
+    import { getShops, getShop, el, summary, whatsappLink } from './js/services/discoverService.js';
+    await initNavbar('home');
+    const $ = (id) => document.getElementById(id);
+    const { data, error } = await getShops();
+    const shops = data || [];
+    const fill = (select, values) => {
+      const keep = select.value;
+      select.replaceChildren(new Option(t('explore.all'), ''), ...[...new Set(values.filter(Boolean))].sort().map((v) => new Option(v, v)));
+      select.value = keep;
+    };
+    function render() {
+      fill($('cat'), shops.map((s) => s.categories?.name));
+      fill($('loc'), shops.map((s) => s.locality));
+      const q = $('q').value.trim().toLowerCase();
+      const found = shops.filter((s) =>
+        (!$('cat').value || s.categories?.name === $('cat').value) &&
+        (!$('loc').value || s.locality === $('loc').value) &&
+        [s.name, ...(s.products || []).filter((p) => p.is_active).map((p) => p.name)].some((n) => n.toLowerCase().includes(q)));
+      $('state').removeAttribute('data-i18n');
+      $('state').textContent = error ? t('explore.error') : found.length ? '' : t('explore.empty');
+      $('list').replaceChildren(...found.map((s) => {
+        const card = el('article', null, 'card');
+        if (s.image_url) {
+          const img = el('img');
+          img.src = s.image_url; img.alt = s.name; img.style.maxWidth = '100%'; img.style.maxHeight = '180px';
+          card.append(img);
+        }
+        const link = el('a', t('explore.view'), 'btn btn-primary');
+        link.href = `business.html?id=${s.id}`;
+        card.append(el('h2', s.name), el('p', [s.categories?.name, s.locality].filter(Boolean).join(', ')),
+          el('p', s.description || ''), el('p', s.phone), summary(s), link);
+        return card;
+      }));
+    }
+    ['q', 'cat', 'loc'].forEach((id) => $(id).addEventListener('input', render));
+    document.addEventListener('languagechange', render);
+    render();
+  </script>
+</body>
+</html>
