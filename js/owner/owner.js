@@ -5,7 +5,7 @@ import { requireAuth } from '../auth/auth.js';
 import { getOwnerBusiness } from '../services/businessService.js';
 import { el, whatsappLink } from '../services/discoverService.js';
 
-const PAGES = ['products', 'billing', 'sales', 'udhaar', 'expenses', 'day-summary', 'offers', 'qr'];
+const PAGES = ['products', 'billing', 'sales', 'udhaar', 'expenses', 'day-summary', 'analytics', 'offers', 'qr'];
 const L = (k) => t(`shop.${k}`);
 const money = (n) => `₹${Number(n).toFixed(2)}`;
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });

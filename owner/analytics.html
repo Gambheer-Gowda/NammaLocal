@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-title="analytics.title">Analytics | Local Business Portal</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+</head>
+<body data-page="analytics">
+  <div id="navbar-root"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <div id="owner-nav" class="actions-row"></div>
+
+      <div class="section-header">
+        <div>
+          <h1 class="card-title" data-i18n="analytics.title">Analytics</h1>
+          <p class="card-subtitle" data-i18n="analytics.subtitle">Track sales, expenses, top products, and recent bills.</p>
+        </div>
+      </div>
+
+      <div id="analytics-loading" class="card loading-state" data-i18n="dashboard.loading">Checking your session...</div>
+      <div id="analytics-error" class="alert alert-error" role="status" aria-live="polite" hidden></div>
+      <div id="analytics-noshop" class="card" hidden>
+        <p data-i18n="shop.noShop">Register your business first.</p>
+        <a href="business-profile.html" class="btn btn-primary btn-sm" data-i18n="business.registerBtn">Register Business</a>
+      </div>
+
+      <section id="analytics-content" hidden>
+        <div class="card">
+          <div class="form-grid">
+            <div class="field">
+              <label for="filter-from" data-i18n="shop.from">From</label>
+              <input id="filter-from" type="date">
+            </div>
+            <div class="field">
+              <label for="filter-to" data-i18n="shop.to">To</label>
+              <input id="filter-to" type="date">
+            </div>
+          </div>
+          <div class="actions-row">
+            <button id="apply-range-btn" type="button" class="btn btn-primary btn-sm" data-i18n="shop.show">Show</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div id="kpi-sales" class="stat-value">₹0.00</div>
+            <div class="stat-label" data-i18n="shop.totalSales">Total sales</div>
+          </div>
+          <div class="stat-card">
+            <div id="kpi-received" class="stat-value">₹0.00</div>
+            <div class="stat-label" data-i18n="shop.received">Money received</div>
+          </div>
+          <div class="stat-card">
+            <div id="kpi-expenses" class="stat-value">₹0.00</div>
+            <div class="stat-label" data-i18n="shop.expenses">Expenses</div>
+          </div>
+          <div class="stat-card">
+            <div id="kpi-profit" class="stat-value">₹0.00</div>
+            <div class="stat-label" data-i18n="shop.profit">Estimated profit</div>
+          </div>
+          <div class="stat-card">
+            <div id="kpi-count" class="stat-value">0</div>
+            <div class="stat-label" data-i18n="shop.count">Bills</div>
+          </div>
+          <div class="stat-card">
+            <div id="kpi-average" class="stat-value">₹0.00</div>
+            <div class="stat-label" data-i18n="shop.average">Average bill</div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="card">
+            <h2 class="card-title" data-i18n="analytics.salesVsExpenses">Sales &amp; Expenses Over Time</h2>
+            <p id="sales-chart-empty" class="card-subtitle" data-i18n="analytics.noChartData" hidden>No sales or expenses recorded in this date range.</p>
+            <canvas id="sales-expense-chart"></canvas>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title" data-i18n="analytics.expenseSplit">Expenses by Category</h2>
+            <p id="expense-chart-empty" class="card-subtitle" data-i18n="analytics.noExpenses" hidden>No expenses recorded in this date range.</p>
+            <canvas id="expense-split-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="card">
+            <h2 class="card-title" data-i18n="analytics.topProducts">Top Products</h2>
+            <p id="top-products-empty" class="card-subtitle" data-i18n="analytics.noProducts" hidden>No product sales in this date range.</p>
+            <div id="top-products-list" class="cards-stack"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title" data-i18n="analytics.recentBills">Recent Bills</h2>
+            <p id="recent-bills-empty" class="card-subtitle" data-i18n="analytics.noBills" hidden>No completed bills in this date range.</p>
+            <div id="recent-bills-list" class="cards-stack"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { supabase as db } from '../js/config/supabase.js';
+    import { initNavbar, setAlert } from '../js/utils/ui.js';
+    import { t } from '../js/utils/i18n.js';
+    import { requireAuth } from '../js/auth/auth.js';
+    import { getOwnerBusiness } from '../js/services/businessService.js';
+
+    const PAGES = ['products', 'billing', 'sales', 'udhaar', 'expenses', 'day-summary', 'analytics', 'offers', 'qr'];
+    const money = (n) => `₹${Number(n || 0).toFixed(2)}`;
+    const istDate = (d = new Date()) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
+    await initNavbar('dashboard');
+
+    const navEl = document.getElementById('owner-nav');
+    const loadingEl = document.getElementById('analytics-loading');
+    const errorEl = document.getElementById('analytics-error');
+    const noShopEl = document.getElementById('analytics-noshop');
+    const contentEl = document.getElementById('analytics-content');
+    const fromInput = document.getElementById('filter-from');
+    const toInput = document.getElementById('filter-to');
+    const applyBtn = document.getElementById('apply-range-btn');
+
+    let shop = null;
+    let salesChart = null;
+    let expenseChart = null;
+    let lastData = null;
+
+    function renderOwnerNav() {
+      navEl.textContent = '';
+      for (const p of ['dashboard', ...PAGES]) {
+        const a = document.createElement('a');
+        a.href = `${p}.html`;
+        a.className = `btn btn-sm ${p === 'analytics' ? 'btn-primary' : 'btn-outline'}`;
+        a.setAttribute('data-i18n', `shop.${p}`);
+        a.textContent = t(`shop.${p}`);
+        navEl.appendChild(a);
+      }
+    }
+
+    const auth = await requireAuth(['owner']);
+    if (!auth || !auth.profile) {
+      loadingEl.hidden = true;
+    } else {
+      renderOwnerNav();
+      const { data: biz, error: bizError } = await getOwnerBusiness(auth.user.id);
+      if (bizError) {
+        loadingEl.hidden = true;
+        setAlert(errorEl, bizError.message || t('auth.errorGeneric'), 'error');
+      } else if (!biz) {
+        loadingEl.hidden = true;
+        noShopEl.hidden = false;
+      } else {
+        shop = biz;
+        const todayStr = istDate();
+        const startDate = new Date();
+        startDate.setDate(startDate.getDate() - 29);
+        fromInput.value = istDate(startDate);
+        toInput.value = todayStr;
+
+        applyBtn.addEventListener('click', loadAnalytics);
+        document.addEventListener('languagechange', () => {
+          renderOwnerNav();
+          if (lastData) renderAnalytics(lastData);
+        });
+
+        await loadAnalytics();
+      }
+    }
+
+    async function loadAnalytics() {
+      setAlert(errorEl, '');
+      const from = fromInput.value;
+      const to = toInput.value;
+      if (!from || !to || to < from) {
+        setAlert(errorEl, t('analytics.errorRange'), 'error');
+        return;
+      }
+
+      loadingEl.hidden = false;
+      contentEl.hidden = true;
+
+      const startIso = new Date(`${from}T00:00:00+05:30`).toISOString();
+      const endIso = new Date(`${to}T23:59:59.999+05:30`).toISOString();
+
+      const [billsRes, customersRes, expensesRes] = await Promise.all([
+        db
+          .from('bills')
+          .select('*, bill_items(*)')
+          .eq('business_id', shop.id)
+          .eq('status', 'completed')
+          .gte('created_at', startIso)
+          .lte('created_at', endIso)
+          .order('created_at', { ascending: false }),
+        db
+          .from('credit_customers')
+          .select('id, credit_entries(type, amount, created_at, bills(status))')
+          .eq('business_id', shop.id),
+        db
+          .from('expenses')
+          .select('*')
+          .eq('business_id', shop.id)
+          .gte('expense_date', from)
+          .lte('expense_date', to)
+          .order('expense_date', { ascending: false }),
+      ]);
+
+      loadingEl.hidden = true;
+
+      const err = billsRes.error || customersRes.error || expensesRes.error;
+      if (err) {
+        setAlert(errorEl, err.message || t('auth.errorGeneric'), 'error');
+        return;
+      }
+
+      const startMs = new Date(startIso).getTime();
+      const endMs = new Date(endIso).getTime();
+      const udhaarPayments = (customersRes.data || [])
+        .flatMap((c) => c.credit_entries || [])
+        .filter((e) => {
+          if (e.type !== 'payment') return false;
+          if (e.bills?.status === 'cancelled') return false;
+          const ms = new Date(e.created_at).getTime();
+          return ms >= startMs && ms <= endMs;
+        });
+
+      lastData = {
+        bills: billsRes.data || [],
+        udhaarPayments,
+        expenses: expensesRes.data || [],
+      };
+
+      contentEl.hidden = false;
+      renderAnalytics(lastData);
+    }
+
+    function renderAnalytics({ bills, udhaarPayments, expenses }) {
+      const totalSales = bills.reduce((s, b) => s + Number(b.total_amount), 0);
+      const paidSales = bills
+        .filter((b) => b.payment_type === 'paid')
+        .reduce((s, b) => s + Number(b.total_amount), 0);
+      const udhaarCollected = udhaarPayments.reduce((s, e) => s + Number(e.amount), 0);
+      const moneyReceived = paidSales + udhaarCollected;
+      const totalExpenses = expenses.reduce((s, x) => s + Number(x.amount), 0);
+      const profit = totalSales - totalExpenses;
+      const averageBill = bills.length ? totalSales / bills.length : 0;
+
+      document.getElementById('kpi-sales').textContent = money(totalSales);
+      document.getElementById('kpi-received').textContent = money(moneyReceived);
+      document.getElementById('kpi-expenses').textContent = money(totalExpenses);
+      document.getElementById('kpi-profit').textContent = money(profit);
+      document.getElementById('kpi-count').textContent = String(bills.length);
+      document.getElementById('kpi-average').textContent = money(averageBill);
+
+      renderSalesExpenseChart(bills, expenses);
+      renderExpenseSplitChart(expenses);
+      renderTopProducts(bills);
+      renderRecentBills(bills);
+    }
+
+    function renderSalesExpenseChart(bills, expenses) {
+      const canvas = document.getElementById('sales-expense-chart');
+      const emptyEl = document.getElementById('sales-chart-empty');
+
+      if (salesChart) {
+        salesChart.destroy();
+        salesChart = null;
+      }
+
+      const byDate = new Map();
+      for (const b of bills) {
+        const d = istDate(b.created_at);
+        const cur = byDate.get(d) || { sales: 0, expenses: 0 };
+        cur.sales += Number(b.total_amount);
+        byDate.set(d, cur);
+      }
+      for (const x of expenses) {
+        const d = x.expense_date;
+        const cur = byDate.get(d) || { sales: 0, expenses: 0 };
+        cur.expenses += Number(x.amount);
+        byDate.set(d, cur);
+      }
+
+      const dates = Array.from(byDate.keys()).sort();
+      if (dates.length === 0) {
+        canvas.hidden = true;
+        emptyEl.hidden = false;
+        return;
+      }
+
+      canvas.hidden = false;
+      emptyEl.hidden = true;
+
+      if (typeof Chart === 'undefined') return;
+
+      salesChart = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: dates,
+          datasets: [
+            {
+              label: t('analytics.salesLabel'),
+              data: dates.map((d) => byDate.get(d).sales),
+              backgroundColor: '#2563eb',
+            },
+            {
+              label: t('analytics.expensesLabel'),
+              data: dates.map((d) => byDate.get(d).expenses),
+              backgroundColor: '#dc2626',
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          scales: { y: { beginAtZero: true } },
+        },
+      });
+    }
+
+    function renderExpenseSplitChart(expenses) {
+      const canvas = document.getElementById('expense-split-chart');
+      const emptyEl = document.getElementById('expense-chart-empty');
+
+      if (expenseChart) {
+        expenseChart.destroy();
+        expenseChart = null;
+      }
+
+      if (expenses.length === 0) {
+        canvas.hidden = true;
+        emptyEl.hidden = false;
+        return;
+      }
+
+      canvas.hidden = false;
+      emptyEl.hidden = true;
+
+      const byCat = new Map();
+      for (const x of expenses) {
+        byCat.set(x.category, (byCat.get(x.category) || 0) + Number(x.amount));
+      }
+
+      const categories = Array.from(byCat.keys());
+      if (typeof Chart === 'undefined') return;
+
+      expenseChart = new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+          labels: categories.map((c) => t(`shop.${c}`, c)),
+          datasets: [
+            {
+              data: categories.map((c) => byCat.get(c)),
+              backgroundColor: ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#64748b'],
+            },
+          ],
+        },
+        options: { responsive: true },
+      });
+    }
+
+    function renderTopProducts(bills) {
+      const listEl = document.getElementById('top-products-list');
+      const emptyEl = document.getElementById('top-products-empty');
+      listEl.textContent = '';
+
+      const byProduct = new Map();
+      for (const b of bills) {
+        for (const item of b.bill_items || []) {
+          const key = item.item_name;
+          const cur = byProduct.get(key) || { name: key, qty: 0, revenue: 0 };
+          cur.qty += Number(item.quantity);
+          cur.revenue += Number(item.line_total);
+          byProduct.set(key, cur);
+        }
+      }
+
+      const top = Array.from(byProduct.values())
+        .sort((a, b) => b.qty - a.qty || b.revenue - a.revenue)
+        .slice(0, 10);
+
+      if (top.length === 0) {
+        emptyEl.hidden = false;
+        return;
+      }
+
+      emptyEl.hidden = true;
+      for (const p of top) {
+        const item = document.createElement('div');
+        item.className = 'detail-item';
+        const name = document.createElement('span');
+        name.className = 'detail-label';
+        name.textContent = p.name;
+        const val = document.createElement('span');
+        val.className = 'detail-value';
+        val.textContent = `${p.qty} ${t('analytics.unitsSold')} • ${money(p.revenue)}`;
+        item.append(name, val);
+        listEl.appendChild(item);
+      }
+    }
+
+    function renderRecentBills(bills) {
+      const listEl = document.getElementById('recent-bills-list');
+      const emptyEl = document.getElementById('recent-bills-empty');
+      listEl.textContent = '';
+
+      const recent = bills.slice(0, 10);
+      if (recent.length === 0) {
+        emptyEl.hidden = false;
+        return;
+      }
+
+      emptyEl.hidden = true;
+      for (const b of recent) {
+        const item = document.createElement('div');
+        item.className = 'detail-item';
+        const left = document.createElement('span');
+        left.className = 'detail-label';
+        left.textContent = `${b.bill_number} • ${istDate(b.created_at)} • ${t(`shop.${b.payment_type}`, b.payment_type)}`;
+        const right = document.createElement('span');
+        right.className = 'detail-value';
+        right.textContent = money(b.total_amount);
+        item.append(left, right);
+        listEl.appendChild(item);
+      }
+    }
+  </script>
+</body>
+</html>

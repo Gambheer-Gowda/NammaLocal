@@ -286,7 +286,25 @@
     "expired": "expired",
     "needApproval": "QR is available after your shop is approved.",
     "download": "Download",
-    "print": "Print"
+    "print": "Print",
+    "analytics": "Analytics"
+  },
+  "analytics": {
+    "title": "Analytics",
+    "subtitle": "Track sales, expenses, top products, and recent bills.",
+    "salesVsExpenses": "Sales & Expenses Over Time",
+    "expenseSplit": "Expenses by Category",
+    "topProducts": "Top Products",
+    "recentBills": "Recent Bills",
+    "noChartData": "No sales or expenses recorded in this date range.",
+    "noExpenses": "No expenses recorded in this date range.",
+    "noProducts": "No product sales in this date range.",
+    "noBills": "No completed bills in this date range.",
+    "unitsSold": "sold",
+    "revenue": "Revenue",
+    "salesLabel": "Sales",
+    "expensesLabel": "Expenses",
+    "errorRange": "End date must be on or after start date."
   },
   "visit": {
     "enquiry": "Enquiry list",
