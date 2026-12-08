@@ -132,18 +132,81 @@ const views = {
   },
 
   async sales() {
-    const bills = await run(mine('bills', '*, bill_items(*)'));
-    return list(bills.map((b) => {
-      const printLink = el('a', L('printBill'), 'btn btn-outline btn-sm');
-      printLink.href = `bill.html?id=${encodeURIComponent(b.id)}`;
-      return row(
-        `${b.bill_number} | ${new Date(b.created_at).toLocaleDateString('en-IN')} | ${money(b.total_amount)} | ${L(b.payment_type)} | ${L(b.status)} | ${b.bill_items.map((i) => `${i.item_name} x ${i.quantity}`).join(', ')}`,
-        printLink,
-        ...(b.status === 'completed' ? [button('cancel', async () => {
-          if (confirm(L('confirm'))) { await run(db.rpc('cancel_bill', { bill_id: b.id })); await draw(); }
-        })] : [])
-      );
-    }));
+    const bills = await run(mine('bills', '*, bill_items(*), credit_entries(credit_customers(name, phone))'));
+    const search = field('searchSales', 'search');
+    const from = field('from', 'date');
+    const to = field('to', 'date');
+    const payFilter = field('payment', null, [['all', L('all')], ['paid', L('paid')], ['udhaar', L('udhaar')]]);
+    const sortOrder = field('sort', null, [['newest', L('newestFirst')], ['oldest', L('oldestFirst')]]);
+    const countEl = el('p', '');
+    const resultsEl = el('div', null, 'cards-stack');
+
+    const controls = el('div', null, 'card');
+    const grid = el('div', null, 'form-grid');
+    grid.append(search.wrap, payFilter.wrap, from.wrap, to.wrap, sortOrder.wrap);
+    const clearBtn = button('clearFilters', async () => {
+      search.input.value = '';
+      from.input.value = '';
+      to.input.value = '';
+      payFilter.input.value = 'all';
+      sortOrder.input.value = 'newest';
+      renderSales();
+    });
+    controls.append(grid, clearBtn);
+
+    const istDay = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
+    const renderSales = () => {
+      const q = search.input.value.trim().toLowerCase();
+      const pay = payFilter.input.value;
+      const fromVal = from.input.value;
+      const toVal = to.input.value;
+      const asc = sortOrder.input.value === 'oldest';
+
+      const filtered = bills
+        .filter((b) => {
+          if (pay !== 'all' && b.payment_type !== pay) return false;
+          const day = istDay(b.created_at);
+          if (fromVal && day < fromVal) return false;
+          if (toVal && day > toVal) return false;
+          if (q) {
+            const cust = b.credit_entries?.[0]?.credit_customers;
+            const hay = [b.bill_number, cust?.name, cust?.phone]
+              .filter(Boolean)
+              .map((v) => v.toLowerCase());
+            if (!hay.some((v) => v.includes(q))) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          const diff = new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+          return asc ? diff : -diff;
+        });
+
+      countEl.textContent = `${L('matchingBills')}: ${filtered.length}`;
+      resultsEl.replaceChildren(...list(filtered.map((b) => {
+        const cust = b.credit_entries?.[0]?.credit_customers;
+        const custLabel = cust ? ` | ${cust.name}${cust.phone ? ` (${cust.phone})` : ''}` : '';
+        const printLink = el('a', L('printBill'), 'btn btn-outline btn-sm');
+        printLink.href = `bill.html?id=${encodeURIComponent(b.id)}`;
+        return row(
+          `${b.bill_number} | ${new Date(b.created_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })} | ${money(b.total_amount)} | ${L(b.payment_type)} | ${L(b.status)}${custLabel} | ${b.bill_items.map((i) => `${i.item_name} x ${i.quantity}`).join(', ')}`,
+          printLink,
+          ...(b.status === 'completed' ? [button('cancel', async () => {
+            if (confirm(L('confirm'))) { await run(db.rpc('cancel_bill', { bill_id: b.id })); await draw(); }
+          })] : [])
+        );
+      })));
+    };
+
+    search.input.oninput = renderSales;
+    from.input.onchange = renderSales;
+    to.input.onchange = renderSales;
+    payFilter.input.onchange = renderSales;
+    sortOrder.input.onchange = renderSales;
+    renderSales();
+
+    return [controls, countEl, resultsEl];
   },
 
   async udhaar() {
@@ -167,18 +230,102 @@ const views = {
   },
 
   async expenses() {
-    const title = field('title'), amount = field('amount', 'number'), date = field('date', 'date');
-    const category = field('category', null, ['rent', 'electricity', 'stock', 'transport', 'maintenance', 'other'].map((c) => [c, L(c)]));
+    const cats = ['rent', 'electricity', 'stock', 'transport', 'maintenance', 'other'];
+    const title = field('title'), amount = field('amount', 'number'), date = field('date', 'date'), note = field('note');
+    const category = field('category', null, cats.map((c) => [c, L(c)]));
     date.input.value = today();
+    const statusMsg = el('p', '');
     const items = await run(mine('expenses'));
-    return [title.wrap, category.wrap, amount.wrap, date.wrap, button('add', async () => {
-      if (!title.input.value.trim() || !amount.input.value) return;
-      await run(db.from('expenses').insert({ business_id: shop.id, title: title.input.value.trim(), category: category.input.value, amount: amount.input.value, expense_date: date.input.value }));
+
+    const dlg = el('dialog', null, 'app-dialog');
+    const dlgTitle = el('h2', L('editExpense'), 'card-title');
+    const dlgErr = el('p', '');
+    const eTitle = field('title');
+    const eCategory = field('category', null, cats.map((c) => [c, L(c)]));
+    const eAmount = field('amount', 'number');
+    const eDate = field('date', 'date');
+    const eNote = field('note');
+    let editingId = null;
+    let dirty = false;
+
+    [eTitle.input, eCategory.input, eAmount.input, eDate.input, eNote.input].forEach((inp) => {
+      inp.addEventListener('input', () => { dirty = true; });
+      inp.addEventListener('change', () => { dirty = true; });
+    });
+
+    const saveBtn = el('button', L('saveChanges'), 'btn btn-primary btn-sm');
+    saveBtn.type = 'button';
+    saveBtn.onclick = async () => {
+      const tVal = eTitle.input.value.trim();
+      const aVal = Number(eAmount.input.value);
+      const dVal = eDate.input.value;
+      if (!tVal || !dVal || !(aVal > 0)) {
+        dlgErr.textContent = L('checkExpense');
+        return;
+      }
+      saveBtn.disabled = true;
+      saveBtn.textContent = L('saving');
+      try {
+        await run(db.from('expenses').update({
+          title: tVal,
+          category: eCategory.input.value,
+          amount: aVal,
+          expense_date: dVal,
+          description: eNote.input.value.trim() || null,
+        }).eq('id', editingId));
+        dirty = false;
+        dlg.close();
+        await draw();
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = L('saveChanges');
+      }
+    };
+
+    const cancelBtn = el('button', L('cancelEdit'), 'btn btn-outline btn-sm');
+    cancelBtn.type = 'button';
+    cancelBtn.onclick = () => {
+      if (dirty && !confirm(L('discardChanges'))) return;
+      dirty = false;
+      dlg.close();
+    };
+
+    const dlgActions = el('div', null, 'actions-row');
+    dlgActions.append(saveBtn, cancelBtn);
+    dlg.append(dlgTitle, dlgErr, eTitle.wrap, eCategory.wrap, eAmount.wrap, eDate.wrap, eNote.wrap, dlgActions);
+
+    return [title.wrap, category.wrap, amount.wrap, date.wrap, note.wrap, button('add', async () => {
+      const aVal = Number(amount.input.value);
+      if (!title.input.value.trim() || !date.input.value || !(aVal > 0)) {
+        statusMsg.textContent = L('checkExpense');
+        return;
+      }
+      await run(db.from('expenses').insert({
+        business_id: shop.id,
+        title: title.input.value.trim(),
+        category: category.input.value,
+        amount: aVal,
+        expense_date: date.input.value,
+        description: note.input.value.trim() || null,
+      }));
       await draw();
-    }), ...list(items.map((x) => row(`${x.expense_date} | ${x.title} | ${L(x.category)} | ${money(x.amount)}`,
+    }), statusMsg, dlg, ...list(items.map((x) => row(
+      `${x.expense_date} | ${x.title} | ${L(x.category)} | ${money(x.amount)}${x.description ? ` | ${x.description}` : ''}`,
+      button('edit', async () => {
+        editingId = x.id;
+        eTitle.input.value = x.title || '';
+        eCategory.input.value = x.category || 'other';
+        eAmount.input.value = x.amount;
+        eDate.input.value = x.expense_date || today();
+        eNote.input.value = x.description || '';
+        dlgErr.textContent = '';
+        dirty = false;
+        dlg.showModal();
+      }),
       button('delete', async () => {
         if (confirm(L('confirm'))) { await run(db.from('expenses').delete().eq('id', x.id)); await draw(); }
-      }))))];
+      })
+    )))];
   },
 
   async 'day-summary'() {
