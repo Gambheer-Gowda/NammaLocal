@@ -154,6 +154,7 @@
 
       <article id="bill-sheet" class="bill-sheet" hidden>
         <header class="bill-header">
+          <img id="shop-logo" alt="" hidden style="max-height: 64px; max-width: 160px; object-fit: contain; margin-bottom: var(--space-2);">
           <h1 id="shop-name" class="bill-shop-name"></h1>
           <p id="shop-address" class="card-subtitle"></p>
           <p id="shop-phone" class="card-subtitle"></p>
@@ -286,6 +287,15 @@
 
     function renderBill() {
       if (!currentShop || !currentBill) return;
+
+      const logoEl = document.getElementById('shop-logo');
+      if (currentShop.image_url) {
+        logoEl.src = currentShop.image_url;
+        logoEl.alt = currentShop.name;
+        logoEl.hidden = false;
+      } else {
+        logoEl.hidden = true;
+      }
 
       document.getElementById('shop-name').textContent = currentShop.name;
       document.getElementById('shop-address').textContent = `${currentShop.address}, ${currentShop.locality}`;
