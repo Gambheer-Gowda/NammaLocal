@@ -26,6 +26,10 @@
 
         <div class="stats-grid">
           <div class="stat-card">
+            <div id="stat-users" class="stat-value">0</div>
+            <div class="stat-label" data-i18n="admin.usersCount">Total Users</div>
+          </div>
+          <div class="stat-card">
             <div id="stat-total" class="stat-value">0</div>
             <div class="stat-label" data-i18n="admin.totalCount">Total Applications</div>
           </div>
@@ -43,10 +47,32 @@
           </div>
         </div>
 
-        <div class="card">
-          <h2 class="card-title" data-i18n="admin.applicationsTitle">Business Applications</h2>
-          <p class="card-subtitle" data-i18n="dashboard.adminSubtitle">Review business applications and manage approvals.</p>
-          <a href="applications.html" class="btn btn-primary" data-i18n="admin.applicationsLink">Review Applications</a>
+        <div class="cards-stack">
+          <div class="card">
+            <h2 class="card-title" data-i18n="admin.applicationsTitle">Business Applications</h2>
+            <p class="card-subtitle" data-i18n="dashboard.adminSubtitle">Review business applications and manage approvals.</p>
+            <a href="applications.html" class="btn btn-primary" data-i18n="admin.applicationsLink">Review Applications</a>
+          </div>
+          <div class="card">
+            <h2 class="card-title" data-i18n="admin.businessesTitle">Manage Businesses</h2>
+            <p class="card-subtitle" data-i18n="admin.businessesSubtitle">Search, inspect, approve, reject, or remove business listings.</p>
+            <a href="businesses.html" class="btn btn-outline" data-i18n="admin.businessesLink">Manage Businesses</a>
+          </div>
+          <div class="card">
+            <h2 class="card-title" data-i18n="admin.usersTitle">Manage Users</h2>
+            <p class="card-subtitle" data-i18n="admin.usersSubtitle">View registered customers, shop owners, and admins.</p>
+            <a href="users.html" class="btn btn-outline" data-i18n="admin.usersLink">Manage Users</a>
+          </div>
+          <div class="card">
+            <h2 class="card-title" data-i18n="admin.categoriesTitle">Manage Categories</h2>
+            <p class="card-subtitle" data-i18n="admin.categoriesSubtitle">Create, edit, activate, or remove business categories.</p>
+            <a href="categories.html" class="btn btn-outline" data-i18n="admin.categoriesLink">Manage Categories</a>
+          </div>
+          <div class="card">
+            <h2 class="card-title" data-i18n="admin.reviewsTitle">Manage Reviews</h2>
+            <p class="card-subtitle" data-i18n="admin.reviewsSubtitle">Review customer feedback and hide abusive reviews.</p>
+            <a href="reviews.html" class="btn btn-outline" data-i18n="admin.reviewsLink">Manage Reviews</a>
+          </div>
         </div>
       </section>
     </div>
@@ -56,7 +82,7 @@
     import { initNavbar, setAlert } from '../js/utils/ui.js';
     import { t } from '../js/utils/i18n.js';
     import { requireAuth, logoutUser } from '../js/auth/auth.js';
-    import { getApplicationCounts } from '../js/services/adminService.js';
+    import { getApplicationCounts, getUserCounts } from '../js/services/adminService.js';
 
     await initNavbar('dashboard');
 
@@ -73,12 +99,16 @@
     } else {
       document.getElementById('dash-logout').addEventListener('click', () => logoutUser());
 
-      const { counts, error } = await getApplicationCounts();
+      const [{ counts, error }, { counts: userCounts, error: userError }] = await Promise.all([
+        getApplicationCounts(),
+        getUserCounts(),
+      ]);
       loadingEl.hidden = true;
 
-      if (error) {
-        setAlert(errorEl, error.message || t('auth.errorGeneric'), 'error');
+      if (error || userError) {
+        setAlert(errorEl, (error || userError).message || t('auth.errorGeneric'), 'error');
       } else {
+        document.getElementById('stat-users').textContent = String(userCounts.total);
         document.getElementById('stat-total').textContent = String(counts.total);
         document.getElementById('stat-pending').textContent = String(counts.pending);
         document.getElementById('stat-approved').textContent = String(counts.approved);

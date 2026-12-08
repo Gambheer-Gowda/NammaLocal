@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-title="admin.reviewsTitle">Manage Reviews | Local Business Portal</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="card-title" data-i18n="admin.reviewsTitle">Manage Reviews</h1>
+          <p class="card-subtitle" data-i18n="admin.reviewsSubtitle">Review customer feedback and hide abusive reviews.</p>
+        </div>
+        <a href="dashboard.html" class="btn btn-outline btn-sm" data-i18n="business.backToDashboard">Back to Dashboard</a>
+      </div>
+
+      <div id="admin-alert" class="alert" role="status" aria-live="polite" hidden></div>
+
+      <div class="filter-bar" role="group" aria-label="Filter by visibility">
+        <button type="button" class="filter-btn" data-vis="all" aria-pressed="true" data-i18n="admin.filterAll">All</button>
+        <button type="button" class="filter-btn" data-vis="visible" aria-pressed="false" data-i18n="admin.filterVisible">Visible</button>
+        <button type="button" class="filter-btn" data-vis="hidden" aria-pressed="false" data-i18n="admin.filterHidden">Hidden</button>
+      </div>
+
+      <div id="reviews-loading" class="card loading-state" data-i18n="dashboard.loading">Checking your session...</div>
+      <div id="reviews-empty" class="card loading-state" data-i18n="admin.emptyReviews" hidden>No reviews found for this filter.</div>
+      <div id="reviews-list" class="cards-stack"></div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initNavbar, setAlert } from '../js/utils/ui.js';
+    import { t } from '../js/utils/i18n.js';
+    import { requireAuth } from '../js/auth/auth.js';
+    import { getAllReviews, setReviewHidden } from '../js/services/adminService.js';
+
+    await initNavbar('dashboard');
+
+    const loadingEl = document.getElementById('reviews-loading');
+    const emptyEl = document.getElementById('reviews-empty');
+    const listEl = document.getElementById('reviews-list');
+    const alertEl = document.getElementById('admin-alert');
+
+    let currentFilter = 'all';
+    let reviews = [];
+
+    const auth = await requireAuth(['admin']);
+    if (!auth || !auth.profile) {
+      loadingEl.hidden = true;
+    } else {
+      setupFilters();
+      document.addEventListener('languagechange', renderReviews);
+      await loadReviews();
+    }
+
+    function setupFilters() {
+      const buttons = document.querySelectorAll('.filter-btn');
+      for (const btn of buttons) {
+        btn.addEventListener('click', async () => {
+          currentFilter = btn.dataset.vis;
+          for (const b of buttons) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          }
+          await loadReviews();
+        });
+      }
+    }
+
+    async function loadReviews() {
+      loadingEl.hidden = false;
+      emptyEl.hidden = true;
+      listEl.textContent = '';
+
+      const { data, error } = await getAllReviews(currentFilter);
+      loadingEl.hidden = true;
+
+      if (error) {
+        setAlert(alertEl, error.message || t('auth.errorGeneric'), 'error');
+        return;
+      }
+
+      reviews = data;
+      renderReviews();
+    }
+
+    function renderReviews() {
+      listEl.textContent = '';
+      if (reviews.length === 0) {
+        emptyEl.hidden = false;
+        return;
+      }
+
+      emptyEl.hidden = true;
+      for (const rev of reviews) {
+        listEl.appendChild(buildReviewCard(rev));
+      }
+    }
+
+    function buildReviewCard(rev) {
+      const card = document.createElement('article');
+      card.className = 'card';
+
+      const header = document.createElement('div');
+      header.className = 'app-card-header';
+
+      const titleWrap = document.createElement('div');
+      const title = document.createElement('h2');
+      title.className = 'card-title';
+      title.textContent = `${rev.businesses?.name || '-'} — ${'★'.repeat(rev.rating)}${'☆'.repeat(5 - rev.rating)}`;
+
+      const meta = document.createElement('p');
+      meta.className = 'card-subtitle';
+      const dateStr = rev.created_at ? new Date(rev.created_at).toLocaleDateString('en-IN') : '-';
+      meta.textContent = `${rev.reviewer_name} • ${rev.businesses?.locality || ''} • ${dateStr}`;
+      titleWrap.append(title, meta);
+
+      const badge = document.createElement('span');
+      badge.className = `badge ${rev.is_hidden ? 'badge-rejected' : 'badge-approved'}`;
+      badge.setAttribute('data-i18n', rev.is_hidden ? 'admin.hiddenBadge' : 'admin.visibleBadge');
+      badge.textContent = t(rev.is_hidden ? 'admin.hiddenBadge' : 'admin.visibleBadge');
+
+      header.append(titleWrap, badge);
+      card.appendChild(header);
+
+      if (rev.comment) {
+        const body = document.createElement('p');
+        body.textContent = rev.comment;
+        card.appendChild(body);
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'actions-row';
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = rev.is_hidden ? 'btn btn-success btn-sm' : 'btn btn-danger btn-sm';
+      const btnKey = rev.is_hidden ? 'admin.unhideReviewBtn' : 'admin.hideReviewBtn';
+      toggleBtn.setAttribute('data-i18n', btnKey);
+      toggleBtn.textContent = t(btnKey);
+      toggleBtn.addEventListener('click', async () => {
+        toggleBtn.disabled = true;
+        const { error } = await setReviewHidden(rev.id, !rev.is_hidden);
+        if (error) {
+          toggleBtn.disabled = false;
+          setAlert(alertEl, error.message || t('auth.errorGeneric'), 'error');
+          return;
+        }
+        setAlert(
+          alertEl,
+          t(rev.is_hidden ? 'admin.reviewUnhiddenSuccess' : 'admin.reviewHiddenSuccess'),
+          'success'
+        );
+        await loadReviews();
+      });
+      actions.appendChild(toggleBtn);
+
+      card.appendChild(actions);
+      return card;
+    }
+  </script>
+</body>
+</html>

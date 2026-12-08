@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-title="admin.categoriesTitle">Manage Categories | Local Business Portal</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="card-title" data-i18n="admin.categoriesTitle">Manage Categories</h1>
+          <p class="card-subtitle" data-i18n="admin.categoriesSubtitle">Create, edit, activate, or remove business categories.</p>
+        </div>
+        <a href="dashboard.html" class="btn btn-outline btn-sm" data-i18n="business.backToDashboard">Back to Dashboard</a>
+      </div>
+
+      <div id="admin-alert" class="alert" role="status" aria-live="polite" hidden></div>
+
+      <section class="card">
+        <h2 class="card-title" data-i18n="admin.addCategoryTitle">Add Category</h2>
+        <form id="add-cat-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cat-name" data-i18n="admin.categoryNameLabel">Category Name</label>
+              <input id="cat-name" type="text" required>
+            </div>
+            <div class="field">
+              <label for="cat-desc" data-i18n="admin.categoryDescLabel">Description</label>
+              <input id="cat-desc" type="text">
+            </div>
+          </div>
+          <label class="checkbox-inline">
+            <input id="cat-active" type="checkbox" checked>
+            <span data-i18n="admin.categoryActiveLabel">Active (visible in registration &amp; search)</span>
+          </label>
+          <div class="actions-row">
+            <button id="add-cat-btn" type="submit" class="btn btn-primary btn-sm" data-i18n="shop.add">Add</button>
+          </div>
+        </form>
+      </section>
+
+      <div id="cats-loading" class="card loading-state" data-i18n="dashboard.loading">Checking your session...</div>
+      <div id="cats-empty" class="card loading-state" data-i18n="admin.emptyCategories" hidden>No categories found.</div>
+      <div id="cats-list" class="cards-stack"></div>
+    </div>
+  </main>
+
+  <dialog id="edit-cat-dialog" class="app-dialog">
+    <h2 class="card-title" data-i18n="admin.editCategoryTitle">Edit Category</h2>
+    <div id="edit-cat-alert" class="alert alert-error" role="status" hidden></div>
+    <form id="edit-cat-form" method="dialog" novalidate>
+      <div class="field">
+        <label for="edit-cat-name" data-i18n="admin.categoryNameLabel">Category Name</label>
+        <input id="edit-cat-name" type="text" required>
+      </div>
+      <div class="field">
+        <label for="edit-cat-desc" data-i18n="admin.categoryDescLabel">Description</label>
+        <input id="edit-cat-desc" type="text">
+      </div>
+      <label class="checkbox-inline">
+        <input id="edit-cat-active" type="checkbox">
+        <span data-i18n="admin.categoryActiveLabel">Active (visible in registration &amp; search)</span>
+      </label>
+      <div class="actions-row">
+        <button id="edit-cat-save" type="submit" class="btn btn-primary btn-sm" data-i18n="admin.saveBtn">Save Changes</button>
+        <button id="edit-cat-cancel" type="button" class="btn btn-outline btn-sm" data-i18n="admin.closeBtn">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module">
+    import { initNavbar, setAlert } from '../js/utils/ui.js';
+    import { t } from '../js/utils/i18n.js';
+    import { requireAuth } from '../js/auth/auth.js';
+    import { getAllCategories, createCategory, updateCategory, deleteCategory } from '../js/services/adminService.js';
+
+    await initNavbar('dashboard');
+
+    const loadingEl = document.getElementById('cats-loading');
+    const emptyEl = document.getElementById('cats-empty');
+    const listEl = document.getElementById('cats-list');
+    const alertEl = document.getElementById('admin-alert');
+
+    const addForm = document.getElementById('add-cat-form');
+    const catNameInput = document.getElementById('cat-name');
+    const catDescInput = document.getElementById('cat-desc');
+    const catActiveInput = document.getElementById('cat-active');
+
+    const editDialog = document.getElementById('edit-cat-dialog');
+    const editForm = document.getElementById('edit-cat-form');
+    const editAlert = document.getElementById('edit-cat-alert');
+    const editNameInput = document.getElementById('edit-cat-name');
+    const editDescInput = document.getElementById('edit-cat-desc');
+    const editActiveInput = document.getElementById('edit-cat-active');
+
+    let categories = [];
+    let editingCatId = null;
+
+    const auth = await requireAuth(['admin']);
+    if (!auth || !auth.profile) {
+      loadingEl.hidden = true;
+    } else {
+      document.getElementById('edit-cat-cancel').addEventListener('click', () => editDialog.close());
+
+      addForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setAlert(alertEl, '');
+        const name = catNameInput.value.trim();
+        if (!name) {
+          setAlert(alertEl, t('admin.categoryNameRequired'), 'error');
+          catNameInput.focus();
+          return;
+        }
+
+        const { error } = await createCategory({
+          name,
+          description: catDescInput.value.trim(),
+          is_active: catActiveInput.checked,
+        });
+
+        if (error) {
+          setAlert(alertEl, error.message || t('auth.errorGeneric'), 'error');
+          return;
+        }
+
+        catNameInput.value = '';
+        catDescInput.value = '';
+        catActiveInput.checked = true;
+        setAlert(alertEl, t('admin.categoryAddedSuccess'), 'success');
+        await loadCategories();
+      });
+
+      editForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setAlert(editAlert, '');
+        const name = editNameInput.value.trim();
+        if (!name) {
+          setAlert(editAlert, t('admin.categoryNameRequired'), 'error');
+          editNameInput.focus();
+          return;
+        }
+
+        const { error } = await updateCategory(editingCatId, {
+          name,
+          description: editDescInput.value.trim(),
+          is_active: editActiveInput.checked,
+        });
+
+        if (error) {
+          setAlert(editAlert, error.message || t('auth.errorGeneric'), 'error');
+          return;
+        }
+
+        editDialog.close();
+        setAlert(alertEl, t('admin.categoryUpdatedSuccess'), 'success');
+        await loadCategories();
+      });
+
+      document.addEventListener('languagechange', renderCategories);
+      await loadCategories();
+    }
+
+    async function loadCategories() {
+      loadingEl.hidden = false;
+      emptyEl.hidden = true;
+      listEl.textContent = '';
+
+      const { data, error } = await getAllCategories();
+      loadingEl.hidden = true;
+
+      if (error) {
+        setAlert(alertEl, error.message || t('auth.errorGeneric'), 'error');
+        return;
+      }
+
+      categories = data;
+      renderCategories();
+    }
+
+    function renderCategories() {
+      listEl.textContent = '';
+      if (categories.length === 0) {
+        emptyEl.hidden = false;
+        return;
+      }
+
+      emptyEl.hidden = true;
+      for (const cat of categories) {
+        listEl.appendChild(buildCategoryCard(cat));
+      }
+    }
+
+    function buildCategoryCard(cat) {
+      const card = document.createElement('article');
+      card.className = 'card';
+
+      const header = document.createElement('div');
+      header.className = 'app-card-header';
+
+      const titleWrap = document.createElement('div');
+      const title = document.createElement('h2');
+      title.className = 'card-title';
+      title.textContent = cat.name;
+
+      const meta = document.createElement('p');
+      meta.className = 'card-subtitle';
+      meta.textContent = cat.description || '-';
+      titleWrap.append(title, meta);
+
+      const badge = document.createElement('span');
+      badge.className = `badge ${cat.is_active ? 'badge-approved' : 'badge-rejected'}`;
+      badge.setAttribute('data-i18n', cat.is_active ? 'admin.activeBadge' : 'admin.inactiveBadge');
+      badge.textContent = t(cat.is_active ? 'admin.activeBadge' : 'admin.inactiveBadge');
+
+      header.append(titleWrap, badge);
+      card.appendChild(header);
+
+      const actions = document.createElement('div');
+      actions.className = 'actions-row';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn btn-outline btn-sm';
+      editBtn.setAttribute('data-i18n', 'admin.editBtn');
+      editBtn.textContent = t('admin.editBtn');
+      editBtn.addEventListener('click', () => {
+        editingCatId = cat.id;
+        editNameInput.value = cat.name;
+        editDescInput.value = cat.description || '';
+        editActiveInput.checked = Boolean(cat.is_active);
+        setAlert(editAlert, '');
+        editDialog.showModal();
+      });
+      actions.appendChild(editBtn);
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'btn btn-outline btn-sm';
+      const toggleKey = cat.is_active ? 'admin.deactivateBtn' : 'admin.activateBtn';
+      toggleBtn.setAttribute('data-i18n', toggleKey);
+      toggleBtn.textContent = t(toggleKey);
+      toggleBtn.addEventListener('click', async () => {
+        toggleBtn.disabled = true;
+        const { error } = await updateCategory(cat.id, {
+          name: cat.name,
+          description: cat.description,
+          is_active: !cat.is_active,
+        });
+        if (error) {
+          toggleBtn.disabled = false;
+          setAlert(alertEl, error.message || t('auth.errorGeneric'), 'error');
+          return;
+        }
+        setAlert(alertEl, t('admin.categoryUpdatedSuccess'), 'success');
+        await loadCategories();
+      });
+      actions.appendChild(toggleBtn);
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.className = 'btn btn-danger btn-sm';
+      deleteBtn.setAttribute('data-i18n', 'admin.deleteBtn');
+      deleteBtn.textContent = t('admin.deleteBtn');
+      deleteBtn.addEventListener('click', async () => {
+        if (!confirm(t('admin.confirmDeleteCategory'))) return;
+        deleteBtn.disabled = true;
+        const { error } = await deleteCategory(cat.id);
+        if (error) {
+          deleteBtn.disabled = false;
+          setAlert(alertEl, error.message || t('auth.errorGeneric'), 'error');
+          return;
+        }
+        setAlert(alertEl, t('admin.categoryDeletedSuccess'), 'success');
+        await loadCategories();
+      });
+      actions.appendChild(deleteBtn);
+
+      card.appendChild(actions);
+      return card;
+    }
+  </script>
+</body>
+</html>

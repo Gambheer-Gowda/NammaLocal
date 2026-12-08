@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-title="admin.usersTitle">Manage Users | Local Business Portal</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="card-title" data-i18n="admin.usersTitle">Manage Users</h1>
+          <p class="card-subtitle" data-i18n="admin.usersSubtitle">View registered customers, shop owners, and admins.</p>
+        </div>
+        <a href="dashboard.html" class="btn btn-outline btn-sm" data-i18n="business.backToDashboard">Back to Dashboard</a>
+      </div>
+
+      <div id="admin-alert" class="alert" role="status" aria-live="polite" hidden></div>
+
+      <div class="card">
+        <div class="form-grid">
+          <div class="field">
+            <label for="user-search" data-i18n="admin.searchUsers">Search by name, email, or phone</label>
+            <input id="user-search" type="search" autocomplete="off">
+          </div>
+          <div class="field">
+            <label data-i18n="dashboard.roleLabel">Role</label>
+            <div class="filter-bar" role="group" aria-label="Filter by role">
+              <button type="button" class="filter-btn" data-role="all" aria-pressed="true" data-i18n="admin.filterAll">All</button>
+              <button type="button" class="filter-btn" data-role="customer" aria-pressed="false" data-i18n="roles.customer">Customer</button>
+              <button type="button" class="filter-btn" data-role="owner" aria-pressed="false" data-i18n="roles.owner">Shop Owner</button>
+              <button type="button" class="filter-btn" data-role="admin" aria-pressed="false" data-i18n="roles.admin">Admin</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="users-loading" class="card loading-state" data-i18n="dashboard.loading">Checking your session...</div>
+      <div id="users-empty" class="card loading-state" data-i18n="admin.emptyUsers" hidden>No users found for this filter.</div>
+      <div id="users-list" class="cards-stack"></div>
+    </div>
+  </main>
+
+  <dialog id="edit-user-dialog" class="app-dialog">
+    <h2 class="card-title" data-i18n="admin.editUserTitle">Edit User Profile</h2>
+    <p id="edit-user-email" class="card-subtitle"></p>
+    <div id="edit-user-alert" class="alert alert-error" role="status" hidden></div>
+    <form id="edit-user-form" method="dialog" novalidate>
+      <div class="field">
+        <label for="edit-full-name" data-i18n="auth.fullNameLabel">Full Name</label>
+        <input id="edit-full-name" type="text" required>
+      </div>
+      <div class="field">
+        <label for="edit-phone" data-i18n="auth.phoneLabel">Phone Number</label>
+        <input id="edit-phone" type="tel" inputmode="tel">
+      </div>
+      <p class="field-hint" data-i18n="admin.roleReadOnlyHint">Roles are managed in the database.</p>
+      <div class="actions-row">
+        <button id="edit-user-save" type="submit" class="btn btn-primary btn-sm" data-i18n="admin.saveBtn">Save Changes</button>
+        <button id="edit-user-cancel" type="button" class="btn btn-outline btn-sm" data-i18n="admin.closeBtn">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module">
+    import { initNavbar, setAlert } from '../js/utils/ui.js';
+    import { t } from '../js/utils/i18n.js';
+    import { requireAuth } from '../js/auth/auth.js';
+    import { getAllUsers, updateUserProfile } from '../js/services/adminService.js';
+
+    await initNavbar('dashboard');
+
+    const loadingEl = document.getElementById('users-loading');
+    const emptyEl = document.getElementById('users-empty');
+    const listEl = document.getElementById('users-list');
+    const alertEl = document.getElementById('admin-alert');
+    const searchInput = document.getElementById('user-search');
+
+    const editDialog = document.getElementById('edit-user-dialog');
+    const editForm = document.getElementById('edit-user-form');
+    const editAlert = document.getElementById('edit-user-alert');
+    const editFullName = document.getElementById('edit-full-name');
+    const editPhone = document.getElementById('edit-phone');
+    const editEmail = document.getElementById('edit-user-email');
+
+    let currentRole = 'all';
+    let allUsers = [];
+    let editingUserId = null;
+
+    const auth = await requireAuth(['admin']);
+    if (!auth || !auth.profile) {
+      loadingEl.hidden = true;
+    } else {
+      setupFilters();
+      searchInput.addEventListener('input', renderUsers);
+      document.getElementById('edit-user-cancel').addEventListener('click', () => editDialog.close());
+
+      editForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setAlert(editAlert, '');
+        const fullName = editFullName.value.trim();
+        const phone = editPhone.value.trim();
+        const { error } = await updateUserProfile(editingUserId, {
+          full_name: fullName,
+          phone,
+        });
+
+        if (error) {
+          setAlert(editAlert, error.message || t('auth.errorGeneric'), 'error');
+          return;
+        }
+
+        editDialog.close();
+        setAlert(alertEl, t('admin.userUpdatedSuccess'), 'success');
+        await loadUsers();
+      });
+
+      document.addEventListener('languagechange', renderUsers);
+      await loadUsers();
+    }
+
+    function setupFilters() {
+      const buttons = document.querySelectorAll('.filter-btn');
+      for (const btn of buttons) {
+        btn.addEventListener('click', async () => {
+          currentRole = btn.dataset.role;
+          for (const b of buttons) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          }
+          await loadUsers();
+        });
+      }
+    }
+
+    async function loadUsers() {
+      loadingEl.hidden = false;
+      emptyEl.hidden = true;
+      listEl.textContent = '';
+
+      const { data, error } = await getAllUsers(currentRole);
+      loadingEl.hidden = true;
+
+      if (error) {
+        setAlert(alertEl, error.message || t('auth.errorGeneric'), 'error');
+        return;
+      }
+
+      allUsers = data;
+      renderUsers();
+    }
+
+    function renderUsers() {
+      listEl.textContent = '';
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = q
+        ? allUsers.filter((u) =>
+            [u.full_name, u.email, u.phone]
+              .filter(Boolean)
+              .some((v) => v.toLowerCase().includes(q))
+          )
+        : allUsers;
+
+      if (filtered.length === 0) {
+        emptyEl.hidden = false;
+        return;
+      }
+
+      emptyEl.hidden = true;
+      for (const user of filtered) {
+        listEl.appendChild(buildUserCard(user));
+      }
+    }
+
+    function buildUserCard(user) {
+      const card = document.createElement('article');
+      card.className = 'card';
+
+      const header = document.createElement('div');
+      header.className = 'app-card-header';
+
+      const titleWrap = document.createElement('div');
+      const title = document.createElement('h2');
+      title.className = 'card-title';
+      title.textContent = user.full_name || user.email || '-';
+
+      const meta = document.createElement('p');
+      meta.className = 'card-subtitle';
+      const joined = user.created_at ? new Date(user.created_at).toLocaleDateString('en-IN') : '-';
+      meta.textContent = `${user.email || '-'} • ${user.phone || '-'} • ${t('admin.joinedOn')}: ${joined}`;
+      titleWrap.append(title, meta);
+
+      const badge = document.createElement('span');
+      badge.className = 'badge badge-approved';
+      badge.setAttribute('data-i18n', `roles.${user.role}`);
+      badge.textContent = t(`roles.${user.role}`, user.role);
+
+      header.append(titleWrap, badge);
+      card.appendChild(header);
+
+      const actions = document.createElement('div');
+      actions.className = 'actions-row';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn btn-outline btn-sm';
+      editBtn.setAttribute('data-i18n', 'admin.editBtn');
+      editBtn.textContent = t('admin.editBtn');
+      editBtn.addEventListener('click', () => {
+        editingUserId = user.id;
+        editEmail.textContent = user.email || '';
+        editFullName.value = user.full_name || '';
+        editPhone.value = user.phone || '';
+        setAlert(editAlert, '');
+        editDialog.showModal();
+      });
+      actions.appendChild(editBtn);
+
+      card.appendChild(actions);
+      return card;
+    }
+  </script>
+</body>
+</html>
