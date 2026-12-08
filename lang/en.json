@@ -11,7 +11,9 @@
     "register": "Register",
     "dashboard": "Dashboard",
     "logout": "Logout",
-    "langSwitchLabel": "ಕನ್ನಡ"
+    "langSwitchLabel": "ಕನ್ನಡ",
+    "themeDark": "Dark",
+    "themeLight": "Light"
   },
   "home": {
     "title": "Local Business Portal",
@@ -61,7 +63,17 @@
     "ownerTitle": "Owner Dashboard",
     "ownerSubtitle": "Manage your business registration and approval status.",
     "adminTitle": "Admin Dashboard",
-    "adminSubtitle": "Review business applications and manage approvals."
+    "adminSubtitle": "Review business applications and manage approvals.",
+    "themeDark": "Dark",
+    "themeLight": "Light",
+    "tileStatusLabel": "Shop Status",
+    "tileBillingLabel": "Billing & Sales",
+    "tileBillingDesc": "Create bills, print receipts, and view sales history.",
+    "tileCatalogueLabel": "Catalogue & Offers",
+    "tileCatalogueDesc": "Manage products, prices, offers, and shop QR.",
+    "tileInsightsLabel": "Analytics & Ledger",
+    "tileInsightsDesc": "Track charts, udhaar balances, and expenses.",
+    "locationHeading": "Location & About"
   },
   "roles": {
     "customer": "Customer",

@@ -37,7 +37,7 @@
       if (!s) { box.textContent = t(error ? 'explore.error' : 'explore.empty'); return; }
       if (s.image_url) {
         const img = el('img');
-        img.src = s.image_url; img.alt = s.name; img.style.maxWidth = '100%';
+        img.src = s.image_url; img.alt = s.name; img.style.maxWidth = '100%'; img.style.maxHeight = '320px'; img.style.objectFit = 'cover'; img.style.borderRadius = '16px'; img.style.marginBottom = '16px';
         box.append(img);
       }
       const place = s.latitude != null && s.longitude != null ? `${s.latitude},${s.longitude}` : `${s.name}, ${s.address}`;

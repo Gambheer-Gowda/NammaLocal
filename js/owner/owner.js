@@ -79,6 +79,8 @@ const views = {
     if (shop.status !== 'approved') return [el('p', L('needApproval'))];
     const url = new URL(`../business.html?id=${shop.id}`, location.href).href;
     const code = el('div', null, 'card');
+    code.style.background = '#ffffff';
+    code.style.display = 'inline-block';
     new QRCode(code, { text: url, width: 240, height: 240 });
     return [el('h2', shop.name), code, el('p', url), button('download', async () => {
       const a = el('a');
@@ -587,12 +589,27 @@ const views = {
 
 async function draw() {
   const nav = el('div', null, 'actions-row');
+  nav.style.marginBottom = 'var(--space-4)';
   nav.append(...['dashboard', ...PAGES].map((p) => {
     const a = el('a', L(p), `btn btn-sm ${p === page ? 'btn-primary' : 'btn-outline'}`);
     a.href = `${p}.html`;
     return a;
   }));
-  root.replaceChildren(nav, el('h1', L(page)), ...(shop ? await views[page]() : [el('p', L('noShop'))]));
+  const content = shop ? await views[page]() : [el('p', L('noShop'))];
+  const stack = el('div', null, 'cards-stack');
+  let formBox = null;
+  for (const node of content) {
+    const isBlock = node.tagName === 'DIALOG' || node.classList?.contains('card') || node.classList?.contains('cards-stack');
+    if (isBlock) {
+      if (formBox) { stack.append(formBox); formBox = null; }
+      stack.append(node);
+    } else {
+      if (!formBox) formBox = el('div', null, 'card');
+      formBox.append(node);
+    }
+  }
+  if (formBox) stack.append(formBox);
+  root.replaceChildren(nav, el('h1', L(page)), stack);
 }
 
 await initNavbar('dashboard');

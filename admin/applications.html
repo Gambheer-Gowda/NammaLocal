@@ -121,6 +121,7 @@
 
     let currentFilter = 'all';
     let rejectingBusinessId = null;
+    let loadedApplications = [];
 
     const auth = await requireAuth(['admin']);
     if (!auth || !auth.profile) {
@@ -129,6 +130,7 @@
       setupFilters();
       document.getElementById('dlg-close').addEventListener('click', () => detailDialog.close());
       document.getElementById('reject-cancel-btn').addEventListener('click', () => rejectDialog.close());
+      document.addEventListener('languagechange', renderApplications);
 
       rejectForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -180,12 +182,19 @@
         return;
       }
 
-      if (data.length === 0) {
+      loadedApplications = data;
+      renderApplications();
+    }
+
+    function renderApplications() {
+      listEl.textContent = '';
+      if (loadedApplications.length === 0) {
         emptyEl.hidden = false;
         return;
       }
 
-      for (const biz of data) {
+      emptyEl.hidden = true;
+      for (const biz of loadedApplications) {
         listEl.appendChild(buildApplicationCard(biz));
       }
     }

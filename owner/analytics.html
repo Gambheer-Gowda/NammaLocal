@@ -47,29 +47,29 @@
         </div>
 
         <div class="stats-grid">
-          <div class="stat-card">
-            <div id="kpi-sales" class="stat-value">₹0.00</div>
-            <div class="stat-label" data-i18n="shop.totalSales">Total sales</div>
+          <div class="stat-card cb-tile cb-sky">
+            <div class="cb-tile-head" data-i18n="shop.totalSales">Total sales</div>
+            <div id="kpi-sales" class="stat-value cb-tile-value">₹0.00</div>
+          </div>
+          <div class="stat-card cb-tile cb-mint">
+            <div class="cb-tile-head" data-i18n="shop.received">Money received</div>
+            <div id="kpi-received" class="stat-value cb-tile-value">₹0.00</div>
+          </div>
+          <div class="stat-card cb-tile cb-coral">
+            <div class="cb-tile-head" data-i18n="shop.expenses">Expenses</div>
+            <div id="kpi-expenses" class="stat-value cb-tile-value">₹0.00</div>
+          </div>
+          <div class="stat-card cb-tile cb-lemon">
+            <div class="cb-tile-head" data-i18n="shop.profit">Estimated profit</div>
+            <div id="kpi-profit" class="stat-value cb-tile-value">₹0.00</div>
           </div>
           <div class="stat-card">
-            <div id="kpi-received" class="stat-value">₹0.00</div>
-            <div class="stat-label" data-i18n="shop.received">Money received</div>
-          </div>
-          <div class="stat-card">
-            <div id="kpi-expenses" class="stat-value">₹0.00</div>
-            <div class="stat-label" data-i18n="shop.expenses">Expenses</div>
-          </div>
-          <div class="stat-card">
-            <div id="kpi-profit" class="stat-value">₹0.00</div>
-            <div class="stat-label" data-i18n="shop.profit">Estimated profit</div>
-          </div>
-          <div class="stat-card">
-            <div id="kpi-count" class="stat-value">0</div>
             <div class="stat-label" data-i18n="shop.count">Bills</div>
+            <div id="kpi-count" class="stat-value">0</div>
           </div>
           <div class="stat-card">
-            <div id="kpi-average" class="stat-value">₹0.00</div>
             <div class="stat-label" data-i18n="shop.average">Average bill</div>
+            <div id="kpi-average" class="stat-value">₹0.00</div>
           </div>
         </div>
 
@@ -166,6 +166,9 @@
         applyBtn.addEventListener('click', loadAnalytics);
         document.addEventListener('languagechange', () => {
           renderOwnerNav();
+          if (lastData) renderAnalytics(lastData);
+        });
+        document.addEventListener('themechange', () => {
           if (lastData) renderAnalytics(lastData);
         });
 
@@ -298,6 +301,10 @@
 
       if (typeof Chart === 'undefined') return;
 
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      const tickColor = isDark ? '#a7b3bb' : '#4c5a65';
+      const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(20,32,42,0.08)';
+
       salesChart = new Chart(canvas, {
         type: 'bar',
         data: {
@@ -306,18 +313,24 @@
             {
               label: t('analytics.salesLabel'),
               data: dates.map((d) => byDate.get(d).sales),
-              backgroundColor: '#2563eb',
+              backgroundColor: isDark ? '#79b6e3' : '#2a6f9a',
+              borderRadius: 8,
             },
             {
               label: t('analytics.expensesLabel'),
               data: dates.map((d) => byDate.get(d).expenses),
-              backgroundColor: '#dc2626',
+              backgroundColor: isDark ? '#f09a82' : '#df7659',
+              borderRadius: 8,
             },
           ],
         },
         options: {
           responsive: true,
-          scales: { y: { beginAtZero: true } },
+          plugins: { legend: { labels: { color: tickColor } } },
+          scales: {
+            x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+            y: { beginAtZero: true, ticks: { color: tickColor }, grid: { color: gridColor } },
+          },
         },
       });
     }
@@ -348,6 +361,9 @@
       const categories = Array.from(byCat.keys());
       if (typeof Chart === 'undefined') return;
 
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      const legendColor = isDark ? '#a7b3bb' : '#4c5a65';
+
       expenseChart = new Chart(canvas, {
         type: 'doughnut',
         data: {
@@ -355,11 +371,15 @@
           datasets: [
             {
               data: categories.map((c) => byCat.get(c)),
-              backgroundColor: ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#64748b'],
+              backgroundColor: ['#2a6f9a', '#2f9a7e', '#cf9426', '#df7659', '#8ec3ea', '#64748b'],
+              borderWidth: 0,
             },
           ],
         },
-        options: { responsive: true },
+        options: {
+          responsive: true,
+          plugins: { legend: { labels: { color: legendColor } } },
+        },
       });
     }
 

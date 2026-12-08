@@ -6,84 +6,187 @@
   <title data-i18n-title="dashboard.ownerTitle">Owner Dashboard | Local Business Portal</title>
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/global.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body>
+<body class="cb-dash" data-theme="light">
+  <div class="cb-mesh" aria-hidden="true"><i></i><i></i><i></i></div>
   <div id="navbar-root"></div>
 
   <main class="page-main">
     <div class="container">
-      <div id="dash-loading" class="card loading-state" data-i18n="dashboard.loading">Checking your session...</div>
+      <div id="dash-loading" class="cb-pane loading-state" data-i18n="dashboard.loading">Checking your session...</div>
       <div id="dash-error" class="alert alert-error" role="status" aria-live="polite" hidden></div>
 
       <section id="dash-content" hidden>
-        <div class="section-header">
+        <div class="section-header" style="margin-bottom: var(--space-5);">
           <div>
             <h1 class="card-title" data-i18n="dashboard.ownerTitle">Owner Dashboard</h1>
             <p class="card-subtitle" data-i18n="dashboard.ownerSubtitle">Manage your business registration and approval status.</p>
           </div>
-          <button id="dash-logout" type="button" class="btn btn-outline btn-sm" data-i18n="dashboard.logoutBtn">Logout</button>
+          <div class="actions-row" style="margin-top: 0;">
+            <button id="theme-toggle" type="button" class="cb-btn" aria-pressed="false">
+              <span id="theme-toggle-icon" aria-hidden="true" style="display: inline-flex;"></span>
+              <span id="theme-toggle-label" data-i18n="dashboard.themeDark">Dark</span>
+            </button>
+            <button id="dash-logout" type="button" class="cb-btn" data-i18n="dashboard.logoutBtn">Logout</button>
+          </div>
         </div>
 
         <!-- Empty state: no business registered yet -->
-        <div id="no-business-card" class="card" hidden>
+        <div id="no-business-card" class="cb-pane" hidden>
           <h2 class="card-title" data-i18n="business.noBusinessTitle">Register Your Business</h2>
           <p class="card-subtitle" data-i18n="business.noBusinessText">You haven't registered a business yet. Submit your shop details for admin approval.</p>
-          <a href="business-profile.html" class="btn btn-primary" data-i18n="business.registerBtn">Register Business</a>
+          <div class="actions-row">
+            <a href="business-profile.html" class="cb-btn cb-btn-ink" data-i18n="business.registerBtn">Register Business</a>
+          </div>
         </div>
 
         <!-- Submitted business details -->
-        <div id="business-card" class="card" hidden>
-          <div class="app-card-header">
-            <div>
-              <h2 id="biz-name" class="card-title"></h2>
-              <p id="biz-category" class="card-subtitle"></p>
-            </div>
-            <span id="biz-status-badge" class="badge"></span>
+        <div id="business-card" hidden>
+          <div class="actions-row" style="margin-bottom: var(--space-4);">
+            <a class="cb-btn cb-btn-ink" href="billing.html">
+              <i data-lucide="receipt" aria-hidden="true"></i>
+              <span data-i18n="shop.billing">New bill</span>
+            </a>
+            <a class="cb-btn" href="products.html">
+              <i data-lucide="package" aria-hidden="true"></i>
+              <span data-i18n="shop.products">Products</span>
+            </a>
+            <a class="cb-btn" href="sales.html">
+              <i data-lucide="file-text" aria-hidden="true"></i>
+              <span data-i18n="shop.sales">Sales</span>
+            </a>
+            <a class="cb-btn" href="analytics.html">
+              <i data-lucide="bar-chart-3" aria-hidden="true"></i>
+              <span data-i18n="shop.analytics">Analytics</span>
+            </a>
+            <a class="cb-btn" href="offers.html">
+              <i data-lucide="tag" aria-hidden="true"></i>
+              <span data-i18n="shop.offers">Offers</span>
+            </a>
+            <a class="cb-btn" href="qr.html">
+              <i data-lucide="qr-code" aria-hidden="true"></i>
+              <span data-i18n="shop.qr">Shop QR</span>
+            </a>
           </div>
 
-          <div class="actions-row"><a class="btn btn-primary" href="billing.html" data-i18n="shop.billing">New bill</a><a class="btn btn-outline" href="products.html" data-i18n="shop.products">Products</a><a class="btn btn-outline" href="analytics.html" data-i18n="shop.analytics">Analytics</a><a class="btn btn-outline" href="offers.html" data-i18n="shop.offers">Offers</a><a class="btn btn-outline" href="qr.html" data-i18n="shop.qr">Shop QR</a></div>
-          <div id="biz-status-notice" class="alert" role="status" hidden></div>
-          <div id="biz-rejection-box" class="alert alert-error" role="status" hidden>
-            <strong data-i18n="business.rejectionReasonLabel">Rejection Reason</strong>:
-            <span id="biz-rejection-reason"></span>
+          <!-- 4 Corbel-inspired summary/action tiles -->
+          <div class="cb-tiles-grid">
+            <article class="cb-tile cb-sky">
+              <div class="cb-tile-head">
+                <span data-i18n="dashboard.tileStatusLabel">Shop Status</span>
+                <i data-lucide="store" aria-hidden="true"></i>
+              </div>
+              <div id="tile-status-value" class="cb-tile-value">-</div>
+              <p id="tile-category-name" class="cb-tile-desc">-</p>
+              <div class="cb-tile-foot">
+                <a id="tile-edit-link" href="business-profile.html" class="cb-tile-link" data-i18n="business.editBtn">Edit Business Details</a>
+              </div>
+            </article>
+
+            <article class="cb-tile cb-mint">
+              <div class="cb-tile-head">
+                <span data-i18n="dashboard.tileBillingLabel">Billing &amp; Sales</span>
+                <i data-lucide="shopping-cart" aria-hidden="true"></i>
+              </div>
+              <div class="cb-tile-value" data-i18n="shop.billing">New bill</div>
+              <p class="cb-tile-desc" data-i18n="dashboard.tileBillingDesc">Create bills, print receipts, and view sales history.</p>
+              <div class="cb-tile-foot">
+                <a href="billing.html" class="cb-tile-link" data-i18n="shop.billing">New bill</a>
+                <a href="sales.html" class="cb-tile-link" data-i18n="shop.sales">Sales</a>
+              </div>
+            </article>
+
+            <article class="cb-tile cb-lemon">
+              <div class="cb-tile-head">
+                <span data-i18n="dashboard.tileCatalogueLabel">Catalogue &amp; Offers</span>
+                <i data-lucide="sparkles" aria-hidden="true"></i>
+              </div>
+              <div class="cb-tile-value" data-i18n="shop.products">Products</div>
+              <p class="cb-tile-desc" data-i18n="dashboard.tileCatalogueDesc">Manage products, prices, offers, and shop QR.</p>
+              <div class="cb-tile-foot">
+                <a href="products.html" class="cb-tile-link" data-i18n="shop.products">Products</a>
+                <a href="offers.html" class="cb-tile-link" data-i18n="shop.offers">Offers</a>
+              </div>
+            </article>
+
+            <article class="cb-tile cb-coral">
+              <div class="cb-tile-head">
+                <span data-i18n="dashboard.tileInsightsLabel">Analytics &amp; Ledger</span>
+                <i data-lucide="trending-up" aria-hidden="true"></i>
+              </div>
+              <div class="cb-tile-value" data-i18n="shop.analytics">Analytics</div>
+              <p class="cb-tile-desc" data-i18n="dashboard.tileInsightsDesc">Track charts, udhaar balances, and expenses.</p>
+              <div class="cb-tile-foot">
+                <a href="analytics.html" class="cb-tile-link" data-i18n="shop.analytics">Analytics</a>
+                <a href="udhaar.html" class="cb-tile-link" data-i18n="shop.udhaar">Udhaar</a>
+                <a href="expenses.html" class="cb-tile-link" data-i18n="shop.expenses">Expenses</a>
+              </div>
+            </article>
           </div>
 
-          <div id="biz-image-box" class="image-preview-box" hidden>
-            <img id="biz-image" alt="">
-          </div>
+          <div class="cb-split-grid">
+            <!-- Left dark-ocean card: Shop Profile & Status -->
+            <section class="cb-ocean">
+              <div class="app-card-header">
+                <div>
+                  <h2 id="biz-name" class="card-title"></h2>
+                  <p id="biz-category" class="card-subtitle"></p>
+                </div>
+                <span id="biz-status-badge" class="badge"></span>
+              </div>
 
-          <div class="detail-grid">
-            <div class="detail-item">
-              <span class="detail-label" data-i18n="business.ownerNameLabel">Owner Name</span>
-              <span id="biz-owner-name" class="detail-value"></span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label" data-i18n="business.phoneLabel">Contact Number</span>
-              <span id="biz-phone" class="detail-value"></span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label" data-i18n="business.whatsappLabel">WhatsApp Number</span>
-              <span id="biz-whatsapp" class="detail-value"></span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label" data-i18n="business.localityLabel">Locality / Area</span>
-              <span id="biz-locality" class="detail-value"></span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label" data-i18n="business.addressLabel">Full Address</span>
-              <span id="biz-address" class="detail-value"></span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label" data-i18n="business.descriptionLabel">Business Description</span>
-              <span id="biz-description" class="detail-value"></span>
-            </div>
-          </div>
+              <div id="biz-status-notice" class="alert" role="status" hidden></div>
+              <div id="biz-rejection-box" class="alert alert-error" role="status" hidden>
+                <strong data-i18n="business.rejectionReasonLabel">Rejection Reason</strong>:
+                <span id="biz-rejection-reason"></span>
+              </div>
 
-          <h3 data-i18n="business.hoursHeading">Opening &amp; Closing Hours</h3>
-          <div id="biz-hours-list" class="hours-list"></div>
+              <div id="biz-image-box" class="image-preview-box" hidden>
+                <img id="biz-image" alt="">
+              </div>
 
-          <div class="actions-row">
-            <a id="biz-edit-link" href="business-profile.html" class="btn btn-primary"></a>
+              <div class="detail-grid" style="margin-top: var(--space-4);">
+                <div class="detail-item">
+                  <span class="detail-label" data-i18n="business.ownerNameLabel">Owner Name</span>
+                  <span id="biz-owner-name" class="detail-value"></span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label" data-i18n="business.phoneLabel">Contact Number</span>
+                  <span id="biz-phone" class="detail-value"></span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label" data-i18n="business.whatsappLabel">WhatsApp Number</span>
+                  <span id="biz-whatsapp" class="detail-value"></span>
+                </div>
+              </div>
+
+              <div class="actions-row">
+                <a id="biz-edit-link" href="business-profile.html" class="cb-btn cb-btn-ink"></a>
+              </div>
+            </section>
+
+            <!-- Right glass pane: Location & Operating Hours -->
+            <section class="cb-pane">
+              <h3 data-i18n="dashboard.locationHeading">Location &amp; About</h3>
+              <div class="detail-grid" style="margin-bottom: var(--space-5);">
+                <div class="detail-item">
+                  <span class="detail-label" data-i18n="business.localityLabel">Locality / Area</span>
+                  <span id="biz-locality" class="detail-value"></span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label" data-i18n="business.addressLabel">Full Address</span>
+                  <span id="biz-address" class="detail-value"></span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label" data-i18n="business.descriptionLabel">Business Description</span>
+                  <span id="biz-description" class="detail-value"></span>
+                </div>
+              </div>
+
+              <h3 data-i18n="business.hoursHeading">Opening &amp; Closing Hours</h3>
+              <div id="biz-hours-list" class="hours-list"></div>
+            </section>
           </div>
         </div>
       </section>
@@ -91,16 +194,42 @@
   </main>
 
   <script type="module">
-    import { initNavbar, setAlert } from '../js/utils/ui.js';
+    import { initNavbar, setAlert, getTheme, applyTheme as setGlobalTheme } from '../js/utils/ui.js';
     import { t } from '../js/utils/i18n.js';
     import { requireAuth, logoutUser } from '../js/auth/auth.js';
     import { getOwnerBusiness } from '../js/services/businessService.js';
 
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIconWrap = document.getElementById('theme-toggle-icon');
+    const themeLabel = document.getElementById('theme-toggle-label');
+
+    function syncDashTheme(theme) {
+      const next = theme === 'dark' ? 'dark' : 'light';
+      document.body.dataset.theme = next;
+      themeToggle.setAttribute('aria-pressed', String(next === 'dark'));
+      const key = next === 'dark' ? 'dashboard.themeLight' : 'dashboard.themeDark';
+      themeLabel.setAttribute('data-i18n', key);
+      themeLabel.textContent = t(key, next === 'dark' ? 'Light' : 'Dark');
+      const iconEl = document.createElement('i');
+      iconEl.setAttribute('data-lucide', next === 'dark' ? 'sun' : 'moon');
+      iconEl.setAttribute('aria-hidden', 'true');
+      themeIconWrap.replaceChildren(iconEl);
+      if (window.lucide) window.lucide.createIcons();
+    }
+
     await initNavbar('dashboard');
+    syncDashTheme(getTheme());
+
+    themeToggle.addEventListener('click', () => {
+      const next = getTheme() === 'dark' ? 'light' : 'dark';
+      setGlobalTheme(next);
+    });
+    document.addEventListener('themechange', (e) => syncDashTheme(e.detail?.theme || getTheme()));
 
     const loadingEl = document.getElementById('dash-loading');
     const errorEl = document.getElementById('dash-error');
     const contentEl = document.getElementById('dash-content');
+    let currentBusiness = null;
 
     const auth = await requireAuth(['owner']);
     if (!auth) {
@@ -121,10 +250,17 @@
         if (!business) {
           document.getElementById('no-business-card').hidden = false;
         } else {
+          currentBusiness = business;
           renderBusiness(business);
         }
+        document.addEventListener('languagechange', () => {
+          syncDashTheme(getTheme());
+          if (currentBusiness) renderBusiness(currentBusiness);
+        });
       }
     }
+
+    if (window.lucide) window.lucide.createIcons();
 
     function renderBusiness(biz) {
       document.getElementById('business-card').hidden = false;
@@ -137,10 +273,14 @@
       document.getElementById('biz-address').textContent = biz.address;
       document.getElementById('biz-description').textContent = biz.description || '-';
 
+      const statusText = t(`status.${biz.status}`, biz.status);
+      document.getElementById('tile-status-value').textContent = statusText;
+      document.getElementById('tile-category-name').textContent = biz.categories?.name || biz.locality || '-';
+
       const badge = document.getElementById('biz-status-badge');
       badge.className = `badge badge-${biz.status}`;
       badge.setAttribute('data-i18n', `status.${biz.status}`);
-      badge.textContent = t(`status.${biz.status}`, biz.status);
+      badge.textContent = statusText;
 
       const noticeEl = document.getElementById('biz-status-notice');
       if (biz.status === 'pending') {
@@ -162,10 +302,14 @@
         imgBox.hidden = false;
       }
 
-      const editLink = document.getElementById('biz-edit-link');
       const editKey = biz.status === 'rejected' ? 'business.editResubmitBtn' : 'business.editBtn';
+      const editLink = document.getElementById('biz-edit-link');
       editLink.setAttribute('data-i18n', editKey);
       editLink.textContent = t(editKey);
+
+      const tileEditLink = document.getElementById('tile-edit-link');
+      tileEditLink.setAttribute('data-i18n', editKey);
+      tileEditLink.textContent = t(editKey);
 
       const hoursList = document.getElementById('biz-hours-list');
       hoursList.textContent = '';
@@ -192,6 +336,8 @@
         row.append(dayLabel, val);
         hoursList.appendChild(row);
       }
+
+      if (window.lucide) window.lucide.createIcons();
     }
   </script>
 </body>

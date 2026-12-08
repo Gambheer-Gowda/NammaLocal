@@ -11,13 +11,15 @@
   <div id="navbar-root"></div>
   <main class="page-main"><div class="container">
     <h1 data-i18n="explore.title">Explore shops</h1>
-    <div class="form-grid">
-      <div class="field"><label for="q" data-i18n="explore.search">Shop or product</label><input type="text" id="q"></div>
-      <div class="field"><label for="cat" data-i18n="explore.category">Category</label><select id="cat"></select></div>
-      <div class="field"><label for="loc" data-i18n="explore.locality">Locality</label><select id="loc"></select></div>
+    <div class="card" style="margin-bottom: var(--space-4);">
+      <div class="form-grid">
+        <div class="field"><label for="q" data-i18n="explore.search">Shop or product</label><input type="search" id="q"></div>
+        <div class="field"><label for="cat" data-i18n="explore.category">Category</label><select id="cat"></select></div>
+        <div class="field"><label for="loc" data-i18n="explore.locality">Locality</label><select id="loc"></select></div>
+      </div>
     </div>
     <p id="state" role="status" data-i18n="explore.loading">Loading...</p>
-    <div id="list"></div>
+    <div id="list" class="form-grid"></div>
   </div></main>
   <script type="module">
     import { initNavbar } from './js/utils/ui.js';
@@ -46,7 +48,7 @@
         const card = el('article', null, 'card');
         if (s.image_url) {
           const img = el('img');
-          img.src = s.image_url; img.alt = s.name; img.style.maxWidth = '100%'; img.style.maxHeight = '180px';
+          img.src = s.image_url; img.alt = s.name; img.style.width = '100%'; img.style.maxHeight = '180px'; img.style.objectFit = 'cover'; img.style.borderRadius = '14px'; img.style.marginBottom = '12px';
           card.append(img);
         }
         const link = el('a', t('explore.view'), 'btn btn-primary');

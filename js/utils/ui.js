@@ -99,8 +99,46 @@ function setupResponsiveNav(header, inner, menu) {
   measure();
 }
 
+const THEME_STORAGE_KEY = 'lbp_theme';
+
+export function getTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {
+    // Ignore storage access errors
+  }
+  return 'light';
+}
+
+export function applyTheme(theme) {
+  const next = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = next;
+  if (document.body) {
+    document.body.dataset.theme = next;
+  }
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+  } catch {
+    // Ignore storage access errors
+  }
+  document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: next } }));
+  return next;
+}
+
+function ensureAmbientMesh() {
+  if (!document.body || document.querySelector('.cb-mesh')) return;
+  const mesh = document.createElement('div');
+  mesh.className = 'cb-mesh';
+  mesh.setAttribute('aria-hidden', 'true');
+  mesh.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
+  document.body.prepend(mesh);
+}
+
 export async function initNavbar(activeKey = '') {
   await initI18n();
+  applyTheme(getTheme());
+  ensureAmbientMesh();
 
   const root = document.getElementById('navbar-root');
   if (!root) return null;
@@ -133,6 +171,25 @@ export async function initNavbar(activeKey = '') {
 
     const actions = document.createElement('div');
     actions.className = 'header-actions';
+
+    const themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.id = 'nav-theme-toggle';
+    themeBtn.className = 'lang-toggle';
+    const syncThemeBtn = () => {
+      const dark = getTheme() === 'dark';
+      const key = dark ? 'nav.themeLight' : 'nav.themeDark';
+      themeBtn.setAttribute('aria-pressed', String(dark));
+      themeBtn.setAttribute('data-i18n', key);
+      themeBtn.textContent = t(key, dark ? 'Light' : 'Dark');
+    };
+    syncThemeBtn();
+    themeBtn.addEventListener('click', () => {
+      const next = getTheme() === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      syncThemeBtn();
+    });
+    document.addEventListener('themechange', syncThemeBtn);
 
     const langBtn = document.createElement('button');
     langBtn.type = 'button';
@@ -195,7 +252,7 @@ export async function initNavbar(activeKey = '') {
     }
 
     nav.append(menuBtn, menu);
-    actions.append(langBtn, nav);
+    actions.append(themeBtn, langBtn, nav);
     inner.append(logo, actions);
     header.appendChild(inner);
     root.appendChild(header);

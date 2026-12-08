@@ -11,7 +11,9 @@
     "register": "ನೋಂದಣಿ",
     "dashboard": "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
     "logout": "ಲಾಗ್ ಔಟ್",
-    "langSwitchLabel": "English"
+    "langSwitchLabel": "English",
+    "themeDark": "ಡಾರ್ಕ್",
+    "themeLight": "ಲೈಟ್"
   },
   "home": {
     "title": "ಸ್ಥಳೀಯ ವ್ಯಾಪಾರ ಪೋರ್ಟಲ್",
@@ -61,7 +63,17 @@
     "ownerTitle": "ಮಾಲೀಕರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
     "ownerSubtitle": "ನಿಮ್ಮ ವ್ಯಾಪಾರ ನೋಂದಣಿ ಮತ್ತು ಅನುಮೋದನೆ ಸ್ಥಿತಿಯನ್ನು ನಿರ್ವಹಿಸಿ.",
     "adminTitle": "ನಿರ್ವಾಹಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
-    "adminSubtitle": "ವ್ಯಾಪಾರ ಅರ್ಜಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಅನುಮೋದನೆಗಳನ್ನು ನಿರ್ವಹಿಸಿ."
+    "adminSubtitle": "ವ್ಯಾಪಾರ ಅರ್ಜಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಅನುಮೋದನೆಗಳನ್ನು ನಿರ್ವಹಿಸಿ.",
+    "themeDark": "ಡಾರ್ಕ್",
+    "themeLight": "ಲೈಟ್",
+    "tileStatusLabel": "ಅಂಗಡಿ ಸ್ಥಿತಿ",
+    "tileBillingLabel": "ಬಿಲ್ಲಿಂಗ್ ಮತ್ತು ಮಾರಾಟ",
+    "tileBillingDesc": "ಬಿಲ್ ರಚಿಸಿ, ರಸೀದಿ ಮುದ್ರಿಸಿ ಮತ್ತು ಮಾರಾಟ ನೋಡಿ.",
+    "tileCatalogueLabel": "ಉತ್ಪನ್ನಗಳು ಮತ್ತು ಆಫರ್‌ಗಳು",
+    "tileCatalogueDesc": "ಉತ್ಪನ್ನಗಳು, ಬೆಲೆ, ಆಫರ್‌ಗಳು ಮತ್ತು QR ನಿರ್ವಹಿಸಿ.",
+    "tileInsightsLabel": "ವಿಶ್ಲೇಷಣೆ ಮತ್ತು ಖಾತೆ",
+    "tileInsightsDesc": "ಚಾರ್ಟ್‌ಗಳು, ಉದ್ರಿ ಬಾಕಿ ಮತ್ತು ಖರ್ಚುಗಳನ್ನು ನೋಡಿ.",
+    "locationHeading": "ಸ್ಥಳ ಮತ್ತು ವಿವರಗಳು"
   },
   "roles": {
     "customer": "ಗ್ರಾಹಕ",
