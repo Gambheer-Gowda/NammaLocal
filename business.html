@@ -48,7 +48,27 @@
       const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
       section('explore.hours', [...s.business_hours].sort((a, b) => a.day - b.day).map((h) =>
         `${t(`days.${h.day}`)}: ${h.is_closed ? t('explore.closed') : `${h.opens_at?.slice(0, 5)} - ${h.closes_at?.slice(0, 5)}`}`));
-      section('explore.catalogue', s.products.filter((p) => p.is_active).map((p) => `${p.name}: ₹${p.price} (${p.availability})`));
+      const activeProducts = s.products.filter((p) => p.is_active);
+      const catCard = el('section', null, 'card');
+      catCard.append(el('h2', t('explore.catalogue'), 'card-title'));
+      if (!activeProducts.length) {
+        catCard.append(el('p', t('explore.none')));
+      } else {
+        for (const p of activeProducts) {
+          const item = el('div', null, 'detail-item');
+          if (p.image_url) {
+            const img = el('img');
+            img.src = p.image_url;
+            img.alt = p.name;
+            img.style.maxHeight = '64px';
+            img.style.borderRadius = '6px';
+            item.append(img);
+          }
+          item.append(el('span', `${p.name}: ₹${p.price} (${p.availability})`));
+          catCard.append(item);
+        }
+      }
+      box.append(catCard);
       section('explore.offers', s.offers.filter((o) => o.starts_on <= today && o.ends_on >= today).map((o) => `${o.title}. ${o.description || ''}`));
       section('explore.reviews', s.reviews.filter((r) => !r.is_hidden).map((r) => `${r.reviewer_name}, ${r.rating}★: ${r.comment || ''}`));
       box.append(enquiry(s), reviewForm(s, auth));

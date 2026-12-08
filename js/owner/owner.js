@@ -4,6 +4,15 @@ import { t } from '../utils/i18n.js';
 import { requireAuth } from '../auth/auth.js';
 import { getOwnerBusiness } from '../services/businessService.js';
 import { el, whatsappLink } from '../services/discoverService.js';
+import {
+  IMAGE_MIME_TYPES,
+  RECEIPT_MIME_TYPES,
+  validateFile,
+  uploadPublicImage,
+  uploadPrivateReceipt,
+  getReceiptSignedUrl,
+  deleteOwnedFile,
+} from '../services/storageService.js';
 
 const PAGES = ['products', 'billing', 'sales', 'udhaar', 'expenses', 'day-summary', 'analytics', 'offers', 'qr'];
 const L = (k) => t(`shop.${k}`);
@@ -12,6 +21,7 @@ const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kol
 const root = document.getElementById('app');
 const page = document.body.dataset.page;
 let shop;
+let ownerId;
 
 async function run(query) {
   const { data, error } = await query;
@@ -80,19 +90,153 @@ const views = {
 
   async products() {
     const name = field('name'), price = field('price', 'number');
+    const imgField = field('image', 'file');
+    imgField.input.accept = 'image/jpeg,image/png,image/webp';
+    const preview = el('img');
+    preview.hidden = true;
+    preview.style.maxHeight = '100px';
+    preview.style.borderRadius = '8px';
+    const errMsg = el('p', '');
+
+    imgField.input.onchange = () => {
+      errMsg.textContent = '';
+      const file = imgField.input.files?.[0];
+      if (!file) { preview.hidden = true; return; }
+      const check = validateFile(file, IMAGE_MIME_TYPES);
+      if (!check.valid) {
+        imgField.input.value = '';
+        preview.hidden = true;
+        errMsg.textContent = check.reason === 'size' ? L('invalidFileSize') : L('invalidImageType');
+        return;
+      }
+      preview.src = URL.createObjectURL(file);
+      preview.alt = name.input.value || 'Product';
+      preview.hidden = false;
+    };
+
     const items = await run(mine('products'));
-    return [name.wrap, price.wrap, button('add', async () => {
+
+    const imgDlg = el('dialog', null, 'app-dialog');
+    const dlgTitle = el('h2', L('editImage'), 'card-title');
+    const dlgPreview = el('img');
+    dlgPreview.style.maxHeight = '160px';
+    dlgPreview.style.borderRadius = '8px';
+    const dlgFile = field('image', 'file');
+    dlgFile.input.accept = 'image/jpeg,image/png,image/webp';
+    const dlgErr = el('p', '');
+    let editingProduct = null;
+
+    dlgFile.input.onchange = () => {
+      dlgErr.textContent = '';
+      const f = dlgFile.input.files?.[0];
+      if (!f) return;
+      const check = validateFile(f, IMAGE_MIME_TYPES);
+      if (!check.valid) {
+        dlgFile.input.value = '';
+        dlgErr.textContent = check.reason === 'size' ? L('invalidFileSize') : L('invalidImageType');
+        return;
+      }
+      dlgPreview.src = URL.createObjectURL(f);
+      dlgPreview.hidden = false;
+    };
+
+    const saveImgBtn = el('button', L('saveChanges'), 'btn btn-primary btn-sm');
+    saveImgBtn.type = 'button';
+    saveImgBtn.onclick = async () => {
+      const f = dlgFile.input.files?.[0];
+      if (!f || !editingProduct) return;
+      saveImgBtn.disabled = true;
+      saveImgBtn.textContent = L('uploading');
+      try {
+        const { url, error } = await uploadPublicImage('product-images', ownerId, f);
+        if (error) { dlgErr.textContent = error.message || L('uploadFailed'); return; }
+        const oldUrl = editingProduct.image_url;
+        await run(db.from('products').update({ image_url: url }).eq('id', editingProduct.id));
+        if (oldUrl && oldUrl !== url) await deleteOwnedFile('product-images', ownerId, oldUrl);
+        imgDlg.close();
+        await draw();
+      } finally {
+        saveImgBtn.disabled = false;
+        saveImgBtn.textContent = L('saveChanges');
+      }
+    };
+
+    const removeImgBtn = el('button', L('removeImage'), 'btn btn-danger btn-sm');
+    removeImgBtn.type = 'button';
+    removeImgBtn.onclick = async () => {
+      if (!editingProduct?.image_url) return;
+      removeImgBtn.disabled = true;
+      try {
+        const oldUrl = editingProduct.image_url;
+        await run(db.from('products').update({ image_url: null }).eq('id', editingProduct.id));
+        await deleteOwnedFile('product-images', ownerId, oldUrl);
+        imgDlg.close();
+        await draw();
+      } finally {
+        removeImgBtn.disabled = false;
+      }
+    };
+
+    const closeImgBtn = el('button', L('cancelEdit'), 'btn btn-outline btn-sm');
+    closeImgBtn.type = 'button';
+    closeImgBtn.onclick = () => imgDlg.close();
+
+    const dlgActions = el('div', null, 'actions-row');
+    dlgActions.append(saveImgBtn, removeImgBtn, closeImgBtn);
+    imgDlg.append(dlgTitle, dlgErr, dlgPreview, dlgFile.wrap, dlgActions);
+
+    return [name.wrap, price.wrap, imgField.wrap, preview, errMsg, button('add', async () => {
+      errMsg.textContent = '';
       if (!name.input.value.trim() || price.input.value === '') return;
-      await run(db.from('products').insert({ business_id: shop.id, name: name.input.value.trim(), price: price.input.value }));
+      let imageUrl = null;
+      const f = imgField.input.files?.[0];
+      if (f) {
+        const { url, error } = await uploadPublicImage('product-images', ownerId, f);
+        if (error) { errMsg.textContent = error.message || L('uploadFailed'); return; }
+        imageUrl = url;
+      }
+      await run(db.from('products').insert({
+        business_id: shop.id,
+        name: name.input.value.trim(),
+        price: price.input.value,
+        image_url: imageUrl,
+      }));
       await draw();
-    }), ...list(items.map((p) => row(`${p.name}: ${money(p.price)}${p.is_active ? '' : ` (${L('inactive')})`}`,
-      button('editPrice', async () => {
-        const value = prompt(L('price'), p.price);
-        if (value) { await run(db.from('products').update({ price: value }).eq('id', p.id)); await draw(); }
-      }),
-      button(p.is_active ? 'deactivate' : 'activate', async () => {
-        await run(db.from('products').update({ is_active: !p.is_active }).eq('id', p.id)); await draw();
-      }))))];
+    }), imgDlg, ...list(items.map((p) => {
+      const card = row(`${p.name}: ${money(p.price)}${p.is_active ? '' : ` (${L('inactive')})`}`,
+        button('editPrice', async () => {
+          const value = prompt(L('price'), p.price);
+          if (value) { await run(db.from('products').update({ price: value }).eq('id', p.id)); await draw(); }
+        }),
+        button('editImage', async () => {
+          editingProduct = p;
+          dlgFile.input.value = '';
+          dlgErr.textContent = '';
+          if (p.image_url) {
+            dlgPreview.src = p.image_url;
+            dlgPreview.alt = p.name;
+            dlgPreview.hidden = false;
+            removeImgBtn.hidden = false;
+          } else {
+            dlgPreview.hidden = true;
+            removeImgBtn.hidden = true;
+          }
+          imgDlg.showModal();
+        }),
+        button(p.is_active ? 'deactivate' : 'activate', async () => {
+          await run(db.from('products').update({ is_active: !p.is_active }).eq('id', p.id)); await draw();
+        }));
+      if (p.image_url) {
+        const thumb = el('img');
+        thumb.src = p.image_url;
+        thumb.alt = p.name;
+        thumb.style.maxHeight = '72px';
+        thumb.style.borderRadius = '6px';
+        thumb.style.marginBottom = '8px';
+        card.prepend(thumb);
+      }
+      return card;
+    }))];
   },
 
   async billing() {
@@ -233,9 +377,34 @@ const views = {
     const cats = ['rent', 'electricity', 'stock', 'transport', 'maintenance', 'other'];
     const title = field('title'), amount = field('amount', 'number'), date = field('date', 'date'), note = field('note');
     const category = field('category', null, cats.map((c) => [c, L(c)]));
+    const receiptField = field('receipt', 'file');
+    receiptField.input.accept = 'image/jpeg,image/png,image/webp,application/pdf';
+    const receiptPreview = el('img');
+    receiptPreview.hidden = true;
+    receiptPreview.style.maxHeight = '100px';
+    receiptPreview.style.borderRadius = '8px';
     date.input.value = today();
     const statusMsg = el('p', '');
     const items = await run(mine('expenses'));
+
+    receiptField.input.onchange = () => {
+      statusMsg.textContent = '';
+      const f = receiptField.input.files?.[0];
+      if (!f) { receiptPreview.hidden = true; return; }
+      const check = validateFile(f, RECEIPT_MIME_TYPES);
+      if (!check.valid) {
+        receiptField.input.value = '';
+        receiptPreview.hidden = true;
+        statusMsg.textContent = check.reason === 'size' ? L('invalidFileSize') : L('invalidReceiptType');
+        return;
+      }
+      if (f.type.startsWith('image/')) {
+        receiptPreview.src = URL.createObjectURL(f);
+        receiptPreview.hidden = false;
+      } else {
+        receiptPreview.hidden = true;
+      }
+    };
 
     const dlg = el('dialog', null, 'app-dialog');
     const dlgTitle = el('h2', L('editExpense'), 'card-title');
@@ -245,13 +414,39 @@ const views = {
     const eAmount = field('amount', 'number');
     const eDate = field('date', 'date');
     const eNote = field('note');
+    const eReceipt = field('receipt', 'file');
+    eReceipt.input.accept = 'image/jpeg,image/png,image/webp,application/pdf';
+    const eRemoveReceiptBtn = el('button', L('removeReceipt'), 'btn btn-danger btn-sm');
+    eRemoveReceiptBtn.type = 'button';
     let editingId = null;
+    let existingReceiptPath = null;
+    let receiptRemoved = false;
     let dirty = false;
 
-    [eTitle.input, eCategory.input, eAmount.input, eDate.input, eNote.input].forEach((inp) => {
+    [eTitle.input, eCategory.input, eAmount.input, eDate.input, eNote.input, eReceipt.input].forEach((inp) => {
       inp.addEventListener('input', () => { dirty = true; });
       inp.addEventListener('change', () => { dirty = true; });
     });
+
+    eReceipt.input.onchange = () => {
+      dlgErr.textContent = '';
+      const f = eReceipt.input.files?.[0];
+      if (!f) return;
+      const check = validateFile(f, RECEIPT_MIME_TYPES);
+      if (!check.valid) {
+        eReceipt.input.value = '';
+        dlgErr.textContent = check.reason === 'size' ? L('invalidFileSize') : L('invalidReceiptType');
+        return;
+      }
+      receiptRemoved = false;
+    };
+
+    eRemoveReceiptBtn.onclick = () => {
+      eReceipt.input.value = '';
+      receiptRemoved = true;
+      dirty = true;
+      eRemoveReceiptBtn.hidden = true;
+    };
 
     const saveBtn = el('button', L('saveChanges'), 'btn btn-primary btn-sm');
     saveBtn.type = 'button';
@@ -266,13 +461,24 @@ const views = {
       saveBtn.disabled = true;
       saveBtn.textContent = L('saving');
       try {
+        let nextReceipt = receiptRemoved ? null : existingReceiptPath;
+        const newFile = eReceipt.input.files?.[0];
+        if (newFile) {
+          const { path, error } = await uploadPrivateReceipt(ownerId, newFile);
+          if (error) { dlgErr.textContent = error.message || L('uploadFailed'); return; }
+          nextReceipt = path;
+        }
         await run(db.from('expenses').update({
           title: tVal,
           category: eCategory.input.value,
           amount: aVal,
           expense_date: dVal,
           description: eNote.input.value.trim() || null,
+          receipt_url: nextReceipt,
         }).eq('id', editingId));
+        if (existingReceiptPath && (newFile || receiptRemoved) && existingReceiptPath !== nextReceipt) {
+          await deleteOwnedFile('receipts', ownerId, existingReceiptPath);
+        }
         dirty = false;
         dlg.close();
         await draw();
@@ -292,13 +498,21 @@ const views = {
 
     const dlgActions = el('div', null, 'actions-row');
     dlgActions.append(saveBtn, cancelBtn);
-    dlg.append(dlgTitle, dlgErr, eTitle.wrap, eCategory.wrap, eAmount.wrap, eDate.wrap, eNote.wrap, dlgActions);
+    dlg.append(dlgTitle, dlgErr, eTitle.wrap, eCategory.wrap, eAmount.wrap, eDate.wrap, eNote.wrap, eReceipt.wrap, eRemoveReceiptBtn, dlgActions);
 
-    return [title.wrap, category.wrap, amount.wrap, date.wrap, note.wrap, button('add', async () => {
+    return [title.wrap, category.wrap, amount.wrap, date.wrap, note.wrap, receiptField.wrap, receiptPreview, button('add', async () => {
+      statusMsg.textContent = '';
       const aVal = Number(amount.input.value);
       if (!title.input.value.trim() || !date.input.value || !(aVal > 0)) {
         statusMsg.textContent = L('checkExpense');
         return;
+      }
+      let receiptPath = null;
+      const f = receiptField.input.files?.[0];
+      if (f) {
+        const { path, error } = await uploadPrivateReceipt(ownerId, f);
+        if (error) { statusMsg.textContent = error.message || L('uploadFailed'); return; }
+        receiptPath = path;
       }
       await run(db.from('expenses').insert({
         business_id: shop.id,
@@ -307,23 +521,37 @@ const views = {
         amount: aVal,
         expense_date: date.input.value,
         description: note.input.value.trim() || null,
+        receipt_url: receiptPath,
       }));
       await draw();
     }), statusMsg, dlg, ...list(items.map((x) => row(
       `${x.expense_date} | ${x.title} | ${L(x.category)} | ${money(x.amount)}${x.description ? ` | ${x.description}` : ''}`,
+      ...(x.receipt_url ? [button('viewReceipt', async () => {
+        const { signedUrl, error } = await getReceiptSignedUrl(x.receipt_url);
+        if (error || !signedUrl) { alert(error?.message || L('uploadFailed')); return; }
+        window.open(signedUrl, '_blank', 'noopener');
+      })] : []),
       button('edit', async () => {
         editingId = x.id;
+        existingReceiptPath = x.receipt_url || null;
+        receiptRemoved = false;
         eTitle.input.value = x.title || '';
         eCategory.input.value = x.category || 'other';
         eAmount.input.value = x.amount;
         eDate.input.value = x.expense_date || today();
         eNote.input.value = x.description || '';
+        eReceipt.input.value = '';
+        eRemoveReceiptBtn.hidden = !existingReceiptPath;
         dlgErr.textContent = '';
         dirty = false;
         dlg.showModal();
       }),
       button('delete', async () => {
-        if (confirm(L('confirm'))) { await run(db.from('expenses').delete().eq('id', x.id)); await draw(); }
+        if (confirm(L('confirm'))) {
+          await run(db.from('expenses').delete().eq('id', x.id));
+          if (x.receipt_url) await deleteOwnedFile('receipts', ownerId, x.receipt_url);
+          await draw();
+        }
       })
     )))];
   },
@@ -370,6 +598,7 @@ async function draw() {
 await initNavbar('dashboard');
 const auth = await requireAuth(['owner']);
 if (auth?.profile) {
+  ownerId = auth.user.id;
   shop = (await getOwnerBusiness(auth.user.id)).data;
   document.addEventListener('languagechange', draw);
   await draw();

@@ -88,10 +88,13 @@
 
           <div class="field">
             <label for="image_file" data-i18n="business.imageLabel">Business Image</label>
-            <input type="file" id="image_file" name="image_file" accept="image/jpeg,image/png,image/webp,image/gif">
+            <input type="file" id="image_file" name="image_file" accept="image/jpeg,image/png,image/webp">
             <span class="field-hint" data-i18n="business.imageHint">JPG, PNG, or WebP up to 5 MB</span>
             <div id="image-preview-box" class="image-preview-box" hidden>
               <img id="image-preview" alt="">
+              <div class="actions-row" style="margin-top: var(--space-2);">
+                <button id="remove-image-btn" type="button" class="btn btn-danger btn-sm" data-i18n="business.removeImage">Remove Image</button>
+              </div>
             </div>
           </div>
 
@@ -118,6 +121,7 @@
       updateBusinessWithHours,
       resubmitBusiness,
     } from '../js/services/businessService.js';
+    import { validateFile, IMAGE_MIME_TYPES, deleteOwnedFile } from '../js/services/storageService.js';
 
     await initNavbar('dashboard');
 
@@ -162,15 +166,32 @@
       }
 
       const imageInput = document.getElementById('image_file');
+      const previewBox = document.getElementById('image-preview-box');
+      const previewImg = document.getElementById('image-preview');
+      const removeImageBtn = document.getElementById('remove-image-btn');
+      let imageRemoved = false;
+
       imageInput.addEventListener('change', () => {
+        setAlert(alertEl, '');
         const file = imageInput.files?.[0];
-        if (file) {
-          const previewBox = document.getElementById('image-preview-box');
-          const previewImg = document.getElementById('image-preview');
-          previewImg.src = URL.createObjectURL(file);
-          previewImg.alt = form.name.value || 'Business preview';
-          previewBox.hidden = false;
+        if (!file) return;
+        const check = validateFile(file, IMAGE_MIME_TYPES);
+        if (!check.valid) {
+          imageInput.value = '';
+          setAlert(alertEl, check.reason === 'size' ? t('business.invalidFileSize') : t('business.invalidImageType'), 'error');
+          return;
         }
+        imageRemoved = false;
+        previewImg.src = URL.createObjectURL(file);
+        previewImg.alt = form.name.value || 'Business preview';
+        previewBox.hidden = false;
+      });
+
+      removeImageBtn.addEventListener('click', () => {
+        imageInput.value = '';
+        previewImg.src = '';
+        previewBox.hidden = true;
+        imageRemoved = true;
       });
 
       form.addEventListener('submit', async (e) => {
@@ -195,9 +216,16 @@
 
         setButtonLoading(submitBtn, true, t('business.saving'), t(submitKey));
 
-        let imageUrl = existingBiz?.image_url || null;
+        const previousImageUrl = existingBiz?.image_url || null;
+        let imageUrl = imageRemoved ? null : previousImageUrl;
         const file = imageInput.files?.[0];
         if (file) {
+          const check = validateFile(file, IMAGE_MIME_TYPES);
+          if (!check.valid) {
+            setButtonLoading(submitBtn, false, t('business.saving'), t(submitKey));
+            setAlert(alertEl, check.reason === 'size' ? t('business.invalidFileSize') : t('business.invalidImageType'), 'error');
+            return;
+          }
           const { url, error: uploadError } = await uploadBusinessImage(auth.user.id, file);
           if (uploadError) {
             setButtonLoading(submitBtn, false, t('business.saving'), t(submitKey));
@@ -255,6 +283,10 @@
           setButtonLoading(submitBtn, false, t('business.saving'), t(submitKey));
           setAlert(alertEl, updateError.message || t('auth.errorGeneric'), 'error');
           return;
+        }
+
+        if (previousImageUrl && (file || imageRemoved) && previousImageUrl !== imageUrl) {
+          await deleteOwnedFile('business-images', auth.user.id, previousImageUrl);
         }
 
         if (existingBiz.status === 'rejected') {
