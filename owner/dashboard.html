@@ -15,22 +15,75 @@
       <div id="dash-loading" class="card loading-state" data-i18n="dashboard.loading">Checking your session...</div>
       <div id="dash-error" class="alert alert-error" role="status" aria-live="polite" hidden></div>
 
-      <section id="dash-content" class="card" hidden>
-        <span class="badge" data-i18n="roles.owner">Shop Owner</span>
-        <h1 class="card-title" data-i18n="dashboard.ownerTitle">Owner Dashboard</h1>
-        <p class="card-subtitle" data-i18n="dashboard.ownerSubtitle">Your shop owner account is ready. Business registration, catalogue, billing, and analytics will appear here in upcoming phases.</p>
+      <section id="dash-content" hidden>
+        <div class="section-header">
+          <div>
+            <h1 class="card-title" data-i18n="dashboard.ownerTitle">Owner Dashboard</h1>
+            <p class="card-subtitle" data-i18n="dashboard.ownerSubtitle">Manage your business registration and approval status.</p>
+          </div>
+          <button id="dash-logout" type="button" class="btn btn-outline btn-sm" data-i18n="dashboard.logoutBtn">Logout</button>
+        </div>
 
-        <p>
-          <strong data-i18n="dashboard.welcome">Welcome</strong>:
-          <span id="user-name"></span>
-        </p>
-        <p>
-          <strong data-i18n="dashboard.emailLabel">Email</strong>:
-          <span id="user-email"></span>
-        </p>
+        <!-- Empty state: no business registered yet -->
+        <div id="no-business-card" class="card" hidden>
+          <h2 class="card-title" data-i18n="business.noBusinessTitle">Register Your Business</h2>
+          <p class="card-subtitle" data-i18n="business.noBusinessText">You haven't registered a business yet. Submit your shop details for admin approval.</p>
+          <a href="business-profile.html" class="btn btn-primary" data-i18n="business.registerBtn">Register Business</a>
+        </div>
 
-        <div class="actions-row">
-          <button id="dash-logout" type="button" class="btn btn-outline" data-i18n="dashboard.logoutBtn">Logout</button>
+        <!-- Submitted business details -->
+        <div id="business-card" class="card" hidden>
+          <div class="app-card-header">
+            <div>
+              <h2 id="biz-name" class="card-title"></h2>
+              <p id="biz-category" class="card-subtitle"></p>
+            </div>
+            <span id="biz-status-badge" class="badge"></span>
+          </div>
+
+          <div id="biz-status-notice" class="alert" role="status" hidden></div>
+          <div id="biz-rejection-box" class="alert alert-error" role="status" hidden>
+            <strong data-i18n="business.rejectionReasonLabel">Rejection Reason</strong>:
+            <span id="biz-rejection-reason"></span>
+          </div>
+
+          <div id="biz-image-box" class="image-preview-box" hidden>
+            <img id="biz-image" alt="">
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label" data-i18n="business.ownerNameLabel">Owner Name</span>
+              <span id="biz-owner-name" class="detail-value"></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label" data-i18n="business.phoneLabel">Contact Number</span>
+              <span id="biz-phone" class="detail-value"></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label" data-i18n="business.whatsappLabel">WhatsApp Number</span>
+              <span id="biz-whatsapp" class="detail-value"></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label" data-i18n="business.localityLabel">Locality / Area</span>
+              <span id="biz-locality" class="detail-value"></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label" data-i18n="business.addressLabel">Full Address</span>
+              <span id="biz-address" class="detail-value"></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label" data-i18n="business.descriptionLabel">Business Description</span>
+              <span id="biz-description" class="detail-value"></span>
+            </div>
+          </div>
+
+          <h3 data-i18n="business.hoursHeading">Opening &amp; Closing Hours</h3>
+          <div id="biz-hours-list" class="hours-list"></div>
+
+          <div class="actions-row">
+            <a id="biz-edit-link" href="business-profile.html" class="btn btn-primary"></a>
+          </div>
         </div>
       </section>
     </div>
@@ -40,6 +93,7 @@
     import { initNavbar, setAlert } from '../js/utils/ui.js';
     import { t } from '../js/utils/i18n.js';
     import { requireAuth, logoutUser } from '../js/auth/auth.js';
+    import { getOwnerBusiness } from '../js/services/businessService.js';
 
     await initNavbar('dashboard');
 
@@ -48,18 +102,95 @@
     const contentEl = document.getElementById('dash-content');
 
     const auth = await requireAuth(['owner']);
-    loadingEl.hidden = true;
-
-    if (auth && !auth.profile) {
+    if (!auth) {
+      loadingEl.hidden = true;
+    } else if (!auth.profile) {
+      loadingEl.hidden = true;
       setAlert(errorEl, t('auth.errorProfileMissing'), 'error');
-    } else if (auth?.profile) {
-      document.getElementById('user-name').textContent = auth.profile.full_name || auth.profile.email || '';
-      document.getElementById('user-email').textContent = auth.profile.email || auth.user?.email || '';
-      contentEl.hidden = false;
+    } else {
+      document.getElementById('dash-logout').addEventListener('click', () => logoutUser());
 
-      document.getElementById('dash-logout').addEventListener('click', () => {
-        logoutUser();
-      });
+      const { data: business, error } = await getOwnerBusiness(auth.user.id);
+      loadingEl.hidden = true;
+
+      if (error) {
+        setAlert(errorEl, error.message || t('auth.errorGeneric'), 'error');
+      } else {
+        contentEl.hidden = false;
+        if (!business) {
+          document.getElementById('no-business-card').hidden = false;
+        } else {
+          renderBusiness(business);
+        }
+      }
+    }
+
+    function renderBusiness(biz) {
+      document.getElementById('business-card').hidden = false;
+      document.getElementById('biz-name').textContent = biz.name;
+      document.getElementById('biz-category').textContent = biz.categories?.name || '';
+      document.getElementById('biz-owner-name').textContent = biz.owner_name;
+      document.getElementById('biz-phone').textContent = biz.phone;
+      document.getElementById('biz-whatsapp').textContent = biz.whatsapp_number;
+      document.getElementById('biz-locality').textContent = biz.locality;
+      document.getElementById('biz-address').textContent = biz.address;
+      document.getElementById('biz-description').textContent = biz.description || '-';
+
+      const badge = document.getElementById('biz-status-badge');
+      badge.className = `badge badge-${biz.status}`;
+      badge.setAttribute('data-i18n', `status.${biz.status}`);
+      badge.textContent = t(`status.${biz.status}`, biz.status);
+
+      const noticeEl = document.getElementById('biz-status-notice');
+      if (biz.status === 'pending') {
+        setAlert(noticeEl, t('business.pendingNotice'), 'info');
+      } else if (biz.status === 'approved') {
+        setAlert(noticeEl, t('business.approvedNotice'), 'success');
+      } else if (biz.status === 'rejected') {
+        setAlert(noticeEl, t('business.rejectedNotice'), 'error');
+        const rejBox = document.getElementById('biz-rejection-box');
+        document.getElementById('biz-rejection-reason').textContent = biz.rejection_reason || '';
+        rejBox.hidden = false;
+      }
+
+      if (biz.image_url) {
+        const imgBox = document.getElementById('biz-image-box');
+        const img = document.getElementById('biz-image');
+        img.src = biz.image_url;
+        img.alt = biz.name;
+        imgBox.hidden = false;
+      }
+
+      const editLink = document.getElementById('biz-edit-link');
+      const editKey = biz.status === 'rejected' ? 'business.editResubmitBtn' : 'business.editBtn';
+      editLink.setAttribute('data-i18n', editKey);
+      editLink.textContent = t(editKey);
+
+      const hoursList = document.getElementById('biz-hours-list');
+      hoursList.textContent = '';
+      const hoursMap = new Map((biz.business_hours || []).map((h) => [h.day, h]));
+      for (let d = 0; d <= 6; d += 1) {
+        const h = hoursMap.get(d);
+        const row = document.createElement('div');
+        row.className = 'detail-item';
+
+        const dayLabel = document.createElement('span');
+        dayLabel.className = 'detail-label';
+        dayLabel.setAttribute('data-i18n', `days.${d}`);
+        dayLabel.textContent = t(`days.${d}`);
+
+        const val = document.createElement('span');
+        val.className = 'detail-value';
+        if (!h || h.is_closed) {
+          val.setAttribute('data-i18n', 'business.closedLabel');
+          val.textContent = t('business.closedLabel');
+        } else {
+          val.textContent = `${h.opens_at?.slice(0, 5) || ''} – ${h.closes_at?.slice(0, 5) || ''}`;
+        }
+
+        row.append(dayLabel, val);
+        hoursList.appendChild(row);
+      }
     }
   </script>
 </body>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-title="admin.applicationsTitle">Business Applications | Local Business Portal</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="card-title" data-i18n="admin.applicationsTitle">Business Applications</h1>
+        </div>
+        <a href="dashboard.html" class="btn btn-outline btn-sm" data-i18n="business.backToDashboard">Back to Dashboard</a>
+      </div>
+
+      <div id="admin-alert" class="alert" role="status" aria-live="polite" hidden></div>
+
+      <div class="filter-bar" role="group" aria-label="Filter by status">
+        <button type="button" class="filter-btn" data-status="all" aria-pressed="true" data-i18n="admin.filterAll">All</button>
+        <button type="button" class="filter-btn" data-status="pending" aria-pressed="false" data-i18n="admin.filterPending">Pending</button>
+        <button type="button" class="filter-btn" data-status="approved" aria-pressed="false" data-i18n="admin.filterApproved">Approved</button>
+        <button type="button" class="filter-btn" data-status="rejected" aria-pressed="false" data-i18n="admin.filterRejected">Rejected</button>
+      </div>
+
+      <div id="apps-loading" class="card loading-state" data-i18n="dashboard.loading">Checking your session...</div>
+      <div id="apps-empty" class="card loading-state" data-i18n="admin.emptyApplications" hidden>No business applications found for this filter.</div>
+      <div id="apps-list" class="cards-stack"></div>
+    </div>
+  </main>
+
+  <!-- Detail Modal -->
+  <dialog id="detail-dialog" class="app-dialog">
+    <div class="app-card-header">
+      <h2 id="dlg-name" class="card-title"></h2>
+      <span id="dlg-status" class="badge"></span>
+    </div>
+    <div id="dlg-image-box" class="image-preview-box" hidden>
+      <img id="dlg-image" alt="">
+    </div>
+    <div id="dlg-rejection-box" class="alert alert-error" hidden>
+      <strong data-i18n="business.rejectionReasonLabel">Rejection Reason</strong>:
+      <span id="dlg-rejection-reason"></span>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-item">
+        <span class="detail-label" data-i18n="business.categoryLabel">Business Category</span>
+        <span id="dlg-category" class="detail-value"></span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label" data-i18n="business.ownerNameLabel">Owner Name</span>
+        <span id="dlg-owner" class="detail-value"></span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label" data-i18n="business.phoneLabel">Contact Number</span>
+        <span id="dlg-phone" class="detail-value"></span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label" data-i18n="business.whatsappLabel">WhatsApp Number</span>
+        <span id="dlg-whatsapp" class="detail-value"></span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label" data-i18n="business.localityLabel">Locality / Area</span>
+        <span id="dlg-locality" class="detail-value"></span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label" data-i18n="business.addressLabel">Full Address</span>
+        <span id="dlg-address" class="detail-value"></span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label" data-i18n="business.descriptionLabel">Business Description</span>
+        <span id="dlg-description" class="detail-value"></span>
+      </div>
+    </div>
+    <h3 data-i18n="business.hoursHeading">Opening &amp; Closing Hours</h3>
+    <div id="dlg-hours" class="detail-grid"></div>
+    <div class="actions-row">
+      <button id="dlg-close" type="button" class="btn btn-outline btn-sm" data-i18n="admin.closeBtn">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Reject Reason Modal -->
+  <dialog id="reject-dialog" class="app-dialog">
+    <h2 id="reject-biz-name" class="card-title"></h2>
+    <div id="reject-alert" class="alert alert-error" role="status" hidden></div>
+    <form id="reject-form" method="dialog" novalidate>
+      <div class="field">
+        <label for="reject-reason-input" data-i18n="admin.rejectReasonPrompt">Rejection Reason (required)</label>
+        <textarea id="reject-reason-input" rows="3" required></textarea>
+      </div>
+      <div class="actions-row">
+        <button id="reject-confirm-btn" type="submit" class="btn btn-danger btn-sm" data-i18n="admin.confirmRejectBtn">Confirm Rejection</button>
+        <button id="reject-cancel-btn" type="button" class="btn btn-outline btn-sm" data-i18n="admin.closeBtn">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module">
+    import { initNavbar, setAlert } from '../js/utils/ui.js';
+    import { t } from '../js/utils/i18n.js';
+    import { requireAuth } from '../js/auth/auth.js';
+    import { getAllApplications, approveBusiness, rejectBusiness } from '../js/services/adminService.js';
+
+    await initNavbar('dashboard');
+
+    const loadingEl = document.getElementById('apps-loading');
+    const emptyEl = document.getElementById('apps-empty');
+    const listEl = document.getElementById('apps-list');
+    const alertEl = document.getElementById('admin-alert');
+
+    const detailDialog = document.getElementById('detail-dialog');
+    const rejectDialog = document.getElementById('reject-dialog');
+    const rejectForm = document.getElementById('reject-form');
+    const rejectAlert = document.getElementById('reject-alert');
+    const rejectReasonInput = document.getElementById('reject-reason-input');
+
+    let currentFilter = 'all';
+    let rejectingBusinessId = null;
+
+    const auth = await requireAuth(['admin']);
+    if (!auth || !auth.profile) {
+      loadingEl.hidden = true;
+    } else {
+      setupFilters();
+      document.getElementById('dlg-close').addEventListener('click', () => detailDialog.close());
+      document.getElementById('reject-cancel-btn').addEventListener('click', () => rejectDialog.close());
+
+      rejectForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setAlert(rejectAlert, '');
+        const reason = rejectReasonInput.value.trim();
+        if (!reason) {
+          setAlert(rejectAlert, t('admin.rejectReasonRequired'), 'error');
+          rejectReasonInput.focus();
+          return;
+        }
+
+        const { error } = await rejectBusiness(rejectingBusinessId, reason);
+        if (error) {
+          setAlert(rejectAlert, error.message || t('auth.errorGeneric'), 'error');
+          return;
+        }
+
+        rejectDialog.close();
+        setAlert(alertEl, t('admin.rejectedSuccess'), 'success');
+        await loadApplications();
+      });
+
+      await loadApplications();
+    }
+
+    function setupFilters() {
+      const buttons = document.querySelectorAll('.filter-btn');
+      for (const btn of buttons) {
+        btn.addEventListener('click', async () => {
+          currentFilter = btn.dataset.status;
+          for (const b of buttons) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          }
+          await loadApplications();
+        });
+      }
+    }
+
+    async function loadApplications() {
+      loadingEl.hidden = false;
+      emptyEl.hidden = true;
+      listEl.textContent = '';
+
+      const { data, error } = await getAllApplications(currentFilter);
+      loadingEl.hidden = true;
+
+      if (error) {
+        setAlert(alertEl, error.message || t('auth.errorGeneric'), 'error');
+        return;
+      }
+
+      if (data.length === 0) {
+        emptyEl.hidden = false;
+        return;
+      }
+
+      for (const biz of data) {
+        listEl.appendChild(buildApplicationCard(biz));
+      }
+    }
+
+    function buildApplicationCard(biz) {
+      const card = document.createElement('article');
+      card.className = 'card';
+
+      const header = document.createElement('div');
+      header.className = 'app-card-header';
+
+      const titleWrap = document.createElement('div');
+      const title = document.createElement('h2');
+      title.className = 'card-title';
+      title.textContent = biz.name;
+
+      const meta = document.createElement('p');
+      meta.className = 'card-subtitle';
+      meta.textContent = `${biz.categories?.name || ''} • ${biz.locality} • ${biz.owner_name} (${biz.phone})`;
+      titleWrap.append(title, meta);
+
+      const badge = document.createElement('span');
+      badge.className = `badge badge-${biz.status}`;
+      badge.setAttribute('data-i18n', `status.${biz.status}`);
+      badge.textContent = t(`status.${biz.status}`, biz.status);
+
+      header.append(titleWrap, badge);
+      card.appendChild(header);
+
+      if (biz.status === 'rejected' && biz.rejection_reason) {
+        const rej = document.createElement('div');
+        rej.className = 'alert alert-error';
+        const strong = document.createElement('strong');
+        strong.textContent = `${t('business.rejectionReasonLabel')}: `;
+        const span = document.createElement('span');
+        span.textContent = biz.rejection_reason;
+        rej.append(strong, span);
+        card.appendChild(rej);
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'actions-row';
+
+      const viewBtn = document.createElement('button');
+      viewBtn.type = 'button';
+      viewBtn.className = 'btn btn-outline btn-sm';
+      viewBtn.setAttribute('data-i18n', 'admin.viewDetails');
+      viewBtn.textContent = t('admin.viewDetails');
+      viewBtn.addEventListener('click', () => openDetails(biz));
+      actions.appendChild(viewBtn);
+
+      if (biz.status !== 'approved') {
+        const approveBtn = document.createElement('button');
+        approveBtn.type = 'button';
+        approveBtn.className = 'btn btn-success btn-sm';
+        approveBtn.setAttribute('data-i18n', 'admin.approveBtn');
+        approveBtn.textContent = t('admin.approveBtn');
+        approveBtn.addEventListener('click', async () => {
+          approveBtn.disabled = true;
+          const { error } = await approveBusiness(biz.id);
+          if (error) {
+            approveBtn.disabled = false;
+            setAlert(alertEl, error.message || t('auth.errorGeneric'), 'error');
+            return;
+          }
+          setAlert(alertEl, t('admin.approvedSuccess'), 'success');
+          await loadApplications();
+        });
+        actions.appendChild(approveBtn);
+      }
+
+      if (biz.status !== 'rejected') {
+        const rejectBtn = document.createElement('button');
+        rejectBtn.type = 'button';
+        rejectBtn.className = 'btn btn-danger btn-sm';
+        rejectBtn.setAttribute('data-i18n', 'admin.rejectBtn');
+        rejectBtn.textContent = t('admin.rejectBtn');
+        rejectBtn.addEventListener('click', () => {
+          rejectingBusinessId = biz.id;
+          document.getElementById('reject-biz-name').textContent = biz.name;
+          rejectReasonInput.value = '';
+          setAlert(rejectAlert, '');
+          rejectDialog.showModal();
+        });
+        actions.appendChild(rejectBtn);
+      }
+
+      card.appendChild(actions);
+      return card;
+    }
+
+    function openDetails(biz) {
+      document.getElementById('dlg-name').textContent = biz.name;
+      const badge = document.getElementById('dlg-status');
+      badge.className = `badge badge-${biz.status}`;
+      badge.textContent = t(`status.${biz.status}`, biz.status);
+
+      const imgBox = document.getElementById('dlg-image-box');
+      if (biz.image_url) {
+        const img = document.getElementById('dlg-image');
+        img.src = biz.image_url;
+        img.alt = biz.name;
+        imgBox.hidden = false;
+      } else {
+        imgBox.hidden = true;
+      }
+
+      const rejBox = document.getElementById('dlg-rejection-box');
+      if (biz.status === 'rejected' && biz.rejection_reason) {
+        document.getElementById('dlg-rejection-reason').textContent = biz.rejection_reason;
+        rejBox.hidden = false;
+      } else {
+        rejBox.hidden = true;
+      }
+
+      document.getElementById('dlg-category').textContent = biz.categories?.name || '-';
+      document.getElementById('dlg-owner').textContent = biz.owner_name;
+      document.getElementById('dlg-phone').textContent = biz.phone;
+      document.getElementById('dlg-whatsapp').textContent = biz.whatsapp_number;
+      document.getElementById('dlg-locality').textContent = biz.locality;
+      document.getElementById('dlg-address').textContent = biz.address;
+      document.getElementById('dlg-description').textContent = biz.description || '-';
+
+      const hoursEl = document.getElementById('dlg-hours');
+      hoursEl.textContent = '';
+      const map = new Map((biz.business_hours || []).map((h) => [h.day, h]));
+      for (let d = 0; d <= 6; d += 1) {
+        const h = map.get(d);
+        const item = document.createElement('div');
+        item.className = 'detail-item';
+        const label = document.createElement('span');
+        label.className = 'detail-label';
+        label.textContent = t(`days.${d}`);
+        const val = document.createElement('span');
+        val.className = 'detail-value';
+        val.textContent = (!h || h.is_closed)
+          ? t('business.closedLabel')
+          : `${h.opens_at?.slice(0, 5) || ''} – ${h.closes_at?.slice(0, 5) || ''}`;
+        item.append(label, val);
+        hoursEl.appendChild(item);
+      }
+
+      detailDialog.showModal();
+    }
+  </script>
+</body>
+</html>

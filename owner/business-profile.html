@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-title="business.formTitleCreate">Business Registration | Local Business Portal</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <div id="form-loading" class="card loading-state" data-i18n="dashboard.loading">Checking your session...</div>
+
+      <section id="form-section" class="card" hidden>
+        <div class="section-header">
+          <div>
+            <h1 id="form-heading" class="card-title" data-i18n="business.formTitleCreate">Business Registration</h1>
+            <p class="card-subtitle" data-i18n="business.formSubtitle">Fill in your shop details, operating hours, and upload a photo.</p>
+          </div>
+          <a href="dashboard.html" class="btn btn-outline btn-sm" data-i18n="business.backToDashboard">Back to Dashboard</a>
+        </div>
+
+        <div id="biz-rejection-alert" class="alert alert-error" role="status" hidden>
+          <strong data-i18n="business.rejectionReasonLabel">Rejection Reason</strong>:
+          <span id="biz-rejection-text"></span>
+        </div>
+
+        <div id="form-alert" class="alert" role="status" aria-live="polite" hidden></div>
+
+        <form id="business-form" method="post" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="name" data-i18n="business.nameLabel">Business Name</label>
+              <input type="text" id="name" name="name" required>
+            </div>
+
+            <div class="field">
+              <label for="category_id" data-i18n="business.categoryLabel">Business Category</label>
+              <select id="category_id" name="category_id" required>
+                <option value="" data-i18n="business.selectCategory">Select a category</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="owner_name" data-i18n="business.ownerNameLabel">Owner Name</label>
+              <input type="text" id="owner_name" name="owner_name" required>
+            </div>
+
+            <div class="field">
+              <label for="phone" data-i18n="business.phoneLabel">Contact Number</label>
+              <input type="tel" id="phone" name="phone" inputmode="tel" required>
+            </div>
+
+            <div class="field">
+              <label for="whatsapp_number" data-i18n="business.whatsappLabel">WhatsApp Number</label>
+              <input type="tel" id="whatsapp_number" name="whatsapp_number" inputmode="tel" required>
+            </div>
+
+            <div class="field">
+              <label for="locality" data-i18n="business.localityLabel">Locality / Area</label>
+              <input type="text" id="locality" name="locality" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="address" data-i18n="business.addressLabel">Full Address</label>
+            <textarea id="address" name="address" rows="2" required></textarea>
+          </div>
+
+          <div class="field">
+            <label for="description" data-i18n="business.descriptionLabel">Business Description</label>
+            <textarea id="description" name="description" rows="3"></textarea>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="latitude" data-i18n="business.latitudeLabel">Latitude (Optional)</label>
+              <input type="text" id="latitude" name="latitude" inputmode="decimal">
+            </div>
+            <div class="field">
+              <label for="longitude" data-i18n="business.longitudeLabel">Longitude (Optional)</label>
+              <input type="text" id="longitude" name="longitude" inputmode="decimal">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="image_file" data-i18n="business.imageLabel">Business Image</label>
+            <input type="file" id="image_file" name="image_file" accept="image/jpeg,image/png,image/webp,image/gif">
+            <span class="field-hint" data-i18n="business.imageHint">JPG, PNG, or WebP up to 5 MB</span>
+            <div id="image-preview-box" class="image-preview-box" hidden>
+              <img id="image-preview" alt="">
+            </div>
+          </div>
+
+          <h2 data-i18n="business.hoursHeading">Opening &amp; Closing Hours</h2>
+          <div id="hours-container" class="hours-list"></div>
+
+          <div class="actions-row">
+            <button id="submit-btn" type="submit" class="btn btn-primary" data-i18n="business.submitCreate">Submit Application</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initNavbar, setAlert, setButtonLoading } from '../js/utils/ui.js';
+    import { t } from '../js/utils/i18n.js';
+    import { requireAuth } from '../js/auth/auth.js';
+    import {
+      getActiveCategories,
+      getOwnerBusiness,
+      uploadBusinessImage,
+      createBusinessWithHours,
+      updateBusinessWithHours,
+      resubmitBusiness,
+    } from '../js/services/businessService.js';
+
+    await initNavbar('dashboard');
+
+    const loadingEl = document.getElementById('form-loading');
+    const sectionEl = document.getElementById('form-section');
+    const form = document.getElementById('business-form');
+    const alertEl = document.getElementById('form-alert');
+    const submitBtn = document.getElementById('submit-btn');
+
+    const auth = await requireAuth(['owner']);
+    if (!auth || !auth.profile) {
+      loadingEl.hidden = true;
+    } else {
+      const [{ data: categories }, { data: existingBiz, error: bizError }] = await Promise.all([
+        getActiveCategories(),
+        getOwnerBusiness(auth.user.id),
+      ]);
+
+      loadingEl.hidden = true;
+      sectionEl.hidden = false;
+
+      if (bizError) {
+        setAlert(alertEl, bizError.message || t('auth.errorGeneric'), 'error');
+      }
+
+      const catSelect = document.getElementById('category_id');
+      for (const cat of categories) {
+        const opt = document.createElement('option');
+        opt.value = cat.id;
+        opt.textContent = cat.name;
+        catSelect.appendChild(opt);
+      }
+
+      buildHoursInputs(existingBiz?.business_hours || []);
+
+      if (existingBiz) {
+        populateForm(existingBiz);
+      } else {
+        form.owner_name.value = auth.profile.full_name || '';
+        form.phone.value = auth.profile.phone || '';
+        form.whatsapp_number.value = auth.profile.phone || '';
+      }
+
+      const imageInput = document.getElementById('image_file');
+      imageInput.addEventListener('change', () => {
+        const file = imageInput.files?.[0];
+        if (file) {
+          const previewBox = document.getElementById('image-preview-box');
+          const previewImg = document.getElementById('image-preview');
+          previewImg.src = URL.createObjectURL(file);
+          previewImg.alt = form.name.value || 'Business preview';
+          previewBox.hidden = false;
+        }
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setAlert(alertEl, '');
+
+        if (!form.reportValidity()) {
+          form.querySelector(':invalid')?.focus();
+          return;
+        }
+
+        const hours = readHoursInputs();
+        const invalidHour = hours.find((h) => !h.is_closed && (!h.opens_at || !h.closes_at));
+        if (invalidHour) {
+          setAlert(alertEl, t('business.hoursError'), 'error');
+          return;
+        }
+
+        const submitKey = existingBiz
+          ? (existingBiz.status === 'rejected' ? 'business.submitResubmit' : 'business.submitUpdate')
+          : 'business.submitCreate';
+
+        setButtonLoading(submitBtn, true, t('business.saving'), t(submitKey));
+
+        let imageUrl = existingBiz?.image_url || null;
+        const file = imageInput.files?.[0];
+        if (file) {
+          const { url, error: uploadError } = await uploadBusinessImage(auth.user.id, file);
+          if (uploadError) {
+            setButtonLoading(submitBtn, false, t('business.saving'), t(submitKey));
+            setAlert(alertEl, uploadError.message || t('auth.errorGeneric'), 'error');
+            return;
+          }
+          imageUrl = url;
+        }
+
+        const latVal = form.latitude.value.trim();
+        const lngVal = form.longitude.value.trim();
+
+        const payload = {
+          name: form.name.value.trim(),
+          category_id: form.category_id.value,
+          owner_name: form.owner_name.value.trim(),
+          phone: form.phone.value.trim(),
+          whatsapp_number: form.whatsapp_number.value.trim(),
+          locality: form.locality.value.trim(),
+          address: form.address.value.trim(),
+          description: form.description.value.trim() || null,
+          latitude: latVal ? Number(latVal) : null,
+          longitude: lngVal ? Number(lngVal) : null,
+          image_url: imageUrl,
+        };
+
+        if (!existingBiz) {
+          const { error: createError } = await createBusinessWithHours({
+            ownerId: auth.user.id,
+            payload,
+            hours,
+          });
+
+          setButtonLoading(submitBtn, false, t('business.saving'), t(submitKey));
+          if (createError) {
+            const msg = createError.message === 'DUPLICATE_BUSINESS'
+              ? t('business.duplicateError')
+              : createError.message;
+            setAlert(alertEl, msg, 'error');
+            return;
+          }
+
+          setAlert(alertEl, t('business.createdSuccess'), 'success');
+          setTimeout(() => { window.location.href = 'dashboard.html'; }, 1000);
+          return;
+        }
+
+        const { error: updateError } = await updateBusinessWithHours({
+          businessId: existingBiz.id,
+          payload,
+          hours,
+        });
+
+        if (updateError) {
+          setButtonLoading(submitBtn, false, t('business.saving'), t(submitKey));
+          setAlert(alertEl, updateError.message || t('auth.errorGeneric'), 'error');
+          return;
+        }
+
+        if (existingBiz.status === 'rejected') {
+          const { error: resubmitError } = await resubmitBusiness(existingBiz.id);
+          setButtonLoading(submitBtn, false, t('business.saving'), t(submitKey));
+          if (resubmitError) {
+            setAlert(alertEl, resubmitError.message || t('auth.errorGeneric'), 'error');
+            return;
+          }
+          setAlert(alertEl, t('business.resubmittedSuccess'), 'success');
+        } else {
+          setButtonLoading(submitBtn, false, t('business.saving'), t(submitKey));
+          setAlert(alertEl, t('business.updatedSuccess'), 'success');
+        }
+
+        setTimeout(() => { window.location.href = 'dashboard.html'; }, 1000);
+      });
+    }
+
+    function populateForm(biz) {
+      const heading = document.getElementById('form-heading');
+      heading.setAttribute('data-i18n', 'business.formTitleEdit');
+      heading.textContent = t('business.formTitleEdit');
+
+      const submitKey = biz.status === 'rejected' ? 'business.submitResubmit' : 'business.submitUpdate';
+      submitBtn.setAttribute('data-i18n', submitKey);
+      submitBtn.textContent = t(submitKey);
+
+      if (biz.status === 'rejected' && biz.rejection_reason) {
+        document.getElementById('biz-rejection-text').textContent = biz.rejection_reason;
+        document.getElementById('biz-rejection-alert').hidden = false;
+      }
+
+      form.name.value = biz.name || '';
+      form.category_id.value = biz.category_id || '';
+      form.owner_name.value = biz.owner_name || '';
+      form.phone.value = biz.phone || '';
+      form.whatsapp_number.value = biz.whatsapp_number || '';
+      form.locality.value = biz.locality || '';
+      form.address.value = biz.address || '';
+      form.description.value = biz.description || '';
+      form.latitude.value = biz.latitude ?? '';
+      form.longitude.value = biz.longitude ?? '';
+
+      if (biz.image_url) {
+        const previewBox = document.getElementById('image-preview-box');
+        const previewImg = document.getElementById('image-preview');
+        previewImg.src = biz.image_url;
+        previewImg.alt = biz.name || 'Business image';
+        previewBox.hidden = false;
+      }
+    }
+
+    function buildHoursInputs(existingHours) {
+      const container = document.getElementById('hours-container');
+      container.textContent = '';
+      const map = new Map(existingHours.map((h) => [h.day, h]));
+
+      for (let d = 0; d <= 6; d += 1) {
+        const existing = map.get(d);
+        const isClosed = existing ? Boolean(existing.is_closed) : false;
+
+        const row = document.createElement('div');
+        row.className = 'hours-row';
+        row.dataset.day = String(d);
+
+        const dayLabel = document.createElement('span');
+        dayLabel.className = 'hours-day-label';
+        dayLabel.setAttribute('data-i18n', `days.${d}`);
+        dayLabel.textContent = t(`days.${d}`);
+
+        const closedLabel = document.createElement('label');
+        closedLabel.className = 'hours-closed-toggle';
+        const closedCb = document.createElement('input');
+        closedCb.type = 'checkbox';
+        closedCb.checked = isClosed;
+        const closedText = document.createElement('span');
+        closedText.setAttribute('data-i18n', 'business.closedLabel');
+        closedText.textContent = t('business.closedLabel');
+        closedLabel.append(closedCb, closedText);
+
+        const opensInput = document.createElement('input');
+        opensInput.type = 'time';
+        opensInput.value = existing?.opens_at ? existing.opens_at.slice(0, 5) : '09:00';
+        opensInput.disabled = isClosed;
+        opensInput.setAttribute('aria-label', `${t(`days.${d}`)} ${t('business.opensLabel')}`);
+
+        const closesInput = document.createElement('input');
+        closesInput.type = 'time';
+        closesInput.value = existing?.closes_at ? existing.closes_at.slice(0, 5) : '21:00';
+        closesInput.disabled = isClosed;
+        closesInput.setAttribute('aria-label', `${t(`days.${d}`)} ${t('business.closesLabel')}`);
+
+        closedCb.addEventListener('change', () => {
+          opensInput.disabled = closedCb.checked;
+          closesInput.disabled = closedCb.checked;
+        });
+
+        row.append(dayLabel, closedLabel, opensInput, closesInput);
+        container.appendChild(row);
+      }
+    }
+
+    function readHoursInputs() {
+      const rows = document.querySelectorAll('#hours-container .hours-row');
+      return Array.from(rows).map((row) => {
+        const day = Number(row.dataset.day);
+        const closedCb = row.querySelector('input[type="checkbox"]');
+        const timeInputs = row.querySelectorAll('input[type="time"]');
+        return {
+          day,
+          is_closed: closedCb.checked,
+          opens_at: timeInputs[0].value || null,
+          closes_at: timeInputs[1].value || null,
+        };
+      });
+    }
+  </script>
+</body>
+</html>

@@ -15,22 +15,38 @@
       <div id="dash-loading" class="card loading-state" data-i18n="dashboard.loading">Checking your session...</div>
       <div id="dash-error" class="alert alert-error" role="status" aria-live="polite" hidden></div>
 
-      <section id="dash-content" class="card" hidden>
-        <span class="badge" data-i18n="roles.admin">Admin</span>
-        <h1 class="card-title" data-i18n="dashboard.adminTitle">Admin Dashboard</h1>
-        <p class="card-subtitle" data-i18n="dashboard.adminSubtitle">Your admin account is ready. Business approvals, user management, and moderation will appear here in upcoming phases.</p>
+      <section id="dash-content" hidden>
+        <div class="section-header">
+          <div>
+            <h1 class="card-title" data-i18n="dashboard.adminTitle">Admin Dashboard</h1>
+            <p class="card-subtitle" data-i18n="dashboard.adminSubtitle">Review business applications and manage approvals.</p>
+          </div>
+          <button id="dash-logout" type="button" class="btn btn-outline btn-sm" data-i18n="dashboard.logoutBtn">Logout</button>
+        </div>
 
-        <p>
-          <strong data-i18n="dashboard.welcome">Welcome</strong>:
-          <span id="user-name"></span>
-        </p>
-        <p>
-          <strong data-i18n="dashboard.emailLabel">Email</strong>:
-          <span id="user-email"></span>
-        </p>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div id="stat-total" class="stat-value">0</div>
+            <div class="stat-label" data-i18n="admin.totalCount">Total Applications</div>
+          </div>
+          <div class="stat-card">
+            <div id="stat-pending" class="stat-value">0</div>
+            <div class="stat-label" data-i18n="admin.pendingCount">Pending</div>
+          </div>
+          <div class="stat-card">
+            <div id="stat-approved" class="stat-value">0</div>
+            <div class="stat-label" data-i18n="admin.approvedCount">Approved</div>
+          </div>
+          <div class="stat-card">
+            <div id="stat-rejected" class="stat-value">0</div>
+            <div class="stat-label" data-i18n="admin.rejectedCount">Rejected</div>
+          </div>
+        </div>
 
-        <div class="actions-row">
-          <button id="dash-logout" type="button" class="btn btn-outline" data-i18n="dashboard.logoutBtn">Logout</button>
+        <div class="card">
+          <h2 class="card-title" data-i18n="admin.applicationsTitle">Business Applications</h2>
+          <p class="card-subtitle" data-i18n="dashboard.adminSubtitle">Review business applications and manage approvals.</p>
+          <a href="applications.html" class="btn btn-primary" data-i18n="admin.applicationsLink">Review Applications</a>
         </div>
       </section>
     </div>
@@ -40,6 +56,7 @@
     import { initNavbar, setAlert } from '../js/utils/ui.js';
     import { t } from '../js/utils/i18n.js';
     import { requireAuth, logoutUser } from '../js/auth/auth.js';
+    import { getApplicationCounts } from '../js/services/adminService.js';
 
     await initNavbar('dashboard');
 
@@ -48,18 +65,26 @@
     const contentEl = document.getElementById('dash-content');
 
     const auth = await requireAuth(['admin']);
-    loadingEl.hidden = true;
-
-    if (auth && !auth.profile) {
+    if (!auth) {
+      loadingEl.hidden = true;
+    } else if (!auth.profile) {
+      loadingEl.hidden = true;
       setAlert(errorEl, t('auth.errorProfileMissing'), 'error');
-    } else if (auth?.profile) {
-      document.getElementById('user-name').textContent = auth.profile.full_name || auth.profile.email || '';
-      document.getElementById('user-email').textContent = auth.profile.email || auth.user?.email || '';
-      contentEl.hidden = false;
+    } else {
+      document.getElementById('dash-logout').addEventListener('click', () => logoutUser());
 
-      document.getElementById('dash-logout').addEventListener('click', () => {
-        logoutUser();
-      });
+      const { counts, error } = await getApplicationCounts();
+      loadingEl.hidden = true;
+
+      if (error) {
+        setAlert(errorEl, error.message || t('auth.errorGeneric'), 'error');
+      } else {
+        document.getElementById('stat-total').textContent = String(counts.total);
+        document.getElementById('stat-pending').textContent = String(counts.pending);
+        document.getElementById('stat-approved').textContent = String(counts.approved);
+        document.getElementById('stat-rejected').textContent = String(counts.rejected);
+        contentEl.hidden = false;
+      }
     }
   </script>
 </body>
