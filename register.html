@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-title="auth.registerTitle">Create Account | Local Business Portal</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/global.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="card auth-card">
+        <h1 class="card-title" data-i18n="auth.registerTitle">Create Account</h1>
+        <p class="card-subtitle" data-i18n="auth.registerSubtitle">Register as a customer or a shop owner.</p>
+
+        <div id="register-alert" class="alert" role="status" aria-live="polite" hidden></div>
+
+        <form id="register-form" method="post" novalidate>
+          <div class="field">
+            <label for="full_name" data-i18n="auth.fullNameLabel">Full Name</label>
+            <input
+              type="text"
+              id="full_name"
+              name="full_name"
+              autocomplete="name"
+              enterkeyhint="next"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label for="email" data-i18n="auth.emailLabel">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              autocomplete="email"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="next"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label for="phone" data-i18n="auth.phoneLabel">Phone Number</label>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              autocomplete="tel"
+              inputmode="tel"
+              enterkeyhint="next"
+              aria-describedby="phone-hint"
+            >
+            <span id="phone-hint" class="field-hint" data-i18n="auth.phoneHint">Optional 10-digit mobile number</span>
+          </div>
+
+          <fieldset class="role-fieldset">
+            <legend data-i18n="auth.roleLegend">Account Type</legend>
+            <div class="radio-group">
+              <label class="radio-option">
+                <input type="radio" name="role" value="customer" checked>
+                <span data-i18n="auth.roleCustomer">Customer</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="role" value="owner">
+                <span data-i18n="auth.roleOwner">Shop Owner</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="password" data-i18n="auth.passwordLabel">Password</label>
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                autocomplete="new-password"
+                enterkeyhint="done"
+                minlength="6"
+                aria-describedby="password-hint"
+                required
+              >
+              <button
+                type="button"
+                class="password-toggle"
+                aria-controls="password"
+                aria-pressed="false"
+              >Show</button>
+            </div>
+            <span id="password-hint" class="field-hint" data-i18n="auth.passwordHint">At least 6 characters</span>
+          </div>
+
+          <button id="register-submit" type="submit" class="btn btn-primary btn-block" data-i18n="auth.registerSubmit">Create Account</button>
+        </form>
+
+        <p class="form-footer">
+          <span data-i18n="auth.hasAccount">Already have an account?</span>
+          <a href="login.html" data-i18n="auth.loginLink">Login here</a>
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initNavbar, initPasswordToggles, setAlert, setButtonLoading } from './js/utils/ui.js';
+    import { t } from './js/utils/i18n.js';
+    import { registerUser, redirectByRole, redirectIfAuthenticated } from './js/auth/auth.js';
+
+    await initNavbar('register');
+    initPasswordToggles();
+    await redirectIfAuthenticated();
+
+    const form = document.getElementById('register-form');
+    const alertEl = document.getElementById('register-alert');
+    const submitBtn = document.getElementById('register-submit');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setAlert(alertEl, '');
+
+      if (!form.reportValidity()) {
+        const firstInvalid = form.querySelector(':invalid');
+        firstInvalid?.focus();
+        return;
+      }
+
+      const fullName = form.full_name.value.trim();
+      const email = form.email.value.trim();
+      const phone = form.phone.value.trim();
+      const password = form.password.value;
+      const role = form.role.value === 'owner' ? 'owner' : 'customer';
+
+      setButtonLoading(submitBtn, true, t('auth.registering', 'Creating account...'), t('auth.registerSubmit', 'Create Account'));
+
+      const { data, profile, error } = await registerUser({
+        fullName,
+        email,
+        phone,
+        password,
+        role,
+      });
+
+      setButtonLoading(submitBtn, false, t('auth.registering', 'Creating account...'), t('auth.registerSubmit', 'Create Account'));
+
+      if (error) {
+        setAlert(alertEl, error.message || t('auth.errorGeneric'), 'error');
+        return;
+      }
+
+      if (data?.session && profile?.role) {
+        redirectByRole(profile.role);
+        return;
+      }
+
+      form.reset();
+      setAlert(alertEl, t('auth.registerSuccess'), 'success');
+    });
+  </script>
+</body>
+</html>

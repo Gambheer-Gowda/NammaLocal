@@ -1,1 +1,70 @@
-{}
+{
+  "app": {
+    "name": "Local Business Portal",
+    "shortName": "LBP",
+    "tagline": "Discover local shops, manage your business, and track daily sales."
+  },
+  "nav": {
+    "menu": "Menu",
+    "home": "Home",
+    "login": "Login",
+    "register": "Register",
+    "dashboard": "Dashboard",
+    "logout": "Logout",
+    "langSwitchLabel": "ಕನ್ನಡ"
+  },
+  "home": {
+    "title": "Local Business Portal",
+    "subtitle": "Connecting local businesses and customers in your neighbourhood.",
+    "loginCta": "Login to your account",
+    "registerCta": "Create an account",
+    "dashboardCta": "Go to Dashboard"
+  },
+  "auth": {
+    "loginTitle": "Login",
+    "loginSubtitle": "Sign in with your email and password.",
+    "registerTitle": "Create Account",
+    "registerSubtitle": "Register as a customer or a shop owner.",
+    "fullNameLabel": "Full Name",
+    "emailLabel": "Email Address",
+    "phoneLabel": "Phone Number",
+    "phoneHint": "Optional 10-digit mobile number",
+    "passwordLabel": "Password",
+    "passwordHint": "At least 6 characters",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
+    "roleLegend": "Account Type",
+    "roleCustomer": "Customer",
+    "roleOwner": "Shop Owner",
+    "loginSubmit": "Login",
+    "loggingIn": "Signing in...",
+    "registerSubmit": "Create Account",
+    "registering": "Creating account...",
+    "noAccount": "Don't have an account?",
+    "registerLink": "Register here",
+    "hasAccount": "Already have an account?",
+    "loginLink": "Login here",
+    "registerSuccess": "Account created! Please check your email to confirm your account, or login now.",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "errorInvalidCredentials": "Invalid email or password.",
+    "errorProfileMissing": "Signed in, but your profile could not be loaded."
+  },
+  "dashboard": {
+    "loading": "Checking your session...",
+    "welcome": "Welcome",
+    "roleLabel": "Role",
+    "emailLabel": "Email",
+    "logoutBtn": "Logout",
+    "customerTitle": "Customer Dashboard",
+    "customerSubtitle": "Your customer account is ready. Discovery and profile features will appear here in upcoming phases.",
+    "ownerTitle": "Owner Dashboard",
+    "ownerSubtitle": "Your shop owner account is ready. Business registration, catalogue, billing, and analytics will appear here in upcoming phases.",
+    "adminTitle": "Admin Dashboard",
+    "adminSubtitle": "Your admin account is ready. Business approvals, user management, and moderation will appear here in upcoming phases."
+  },
+  "roles": {
+    "customer": "Customer",
+    "owner": "Shop Owner",
+    "admin": "Admin"
+  }
+}

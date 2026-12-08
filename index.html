@@ -3,13 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Local Business Portal</title>
+  <title data-i18n-title="app.name">Local Business Portal</title>
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/global.css">
 </head>
 <body>
-  <main>
-    <h1>Local Business Portal</h1>
+  <div id="navbar-root"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="card">
+        <h1 class="card-title" data-i18n="home.title">Local Business Portal</h1>
+        <p class="card-subtitle" data-i18n="home.subtitle">Connecting local businesses and customers in your neighbourhood.</p>
+
+        <div id="home-guest-actions" class="actions-row" hidden>
+          <a class="btn btn-primary" href="login.html" data-i18n="home.loginCta">Login to your account</a>
+          <a class="btn btn-outline" href="register.html" data-i18n="home.registerCta">Create an account</a>
+        </div>
+
+        <div id="home-auth-actions" class="actions-row" hidden>
+          <a id="home-dashboard-link" class="btn btn-primary" href="#" data-i18n="home.dashboardCta">Go to Dashboard</a>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <script type="module">
+    import { initNavbar } from './js/utils/ui.js';
+    import { getDashboardPath, resolvePage } from './js/auth/auth.js';
+
+    const auth = await initNavbar('home');
+    const guestActions = document.getElementById('home-guest-actions');
+    const authActions = document.getElementById('home-auth-actions');
+    const dashboardLink = document.getElementById('home-dashboard-link');
+
+    if (auth?.session && auth?.profile) {
+      dashboardLink.href = resolvePage(getDashboardPath(auth.profile.role));
+      authActions.hidden = false;
+    } else {
+      guestActions.hidden = false;
+    }
+  </script>
 </body>
 </html>

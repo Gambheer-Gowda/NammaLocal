@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-title="auth.loginTitle">Login | Local Business Portal</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/global.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="card auth-card">
+        <h1 class="card-title" data-i18n="auth.loginTitle">Login</h1>
+        <p class="card-subtitle" data-i18n="auth.loginSubtitle">Sign in with your email and password.</p>
+
+        <div id="login-alert" class="alert" role="status" aria-live="polite" hidden></div>
+
+        <form id="login-form" method="post" novalidate>
+          <div class="field">
+            <label for="email" data-i18n="auth.emailLabel">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              autocomplete="email"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="next"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label for="password" data-i18n="auth.passwordLabel">Password</label>
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                autocomplete="current-password"
+                enterkeyhint="done"
+                minlength="6"
+                required
+              >
+              <button
+                type="button"
+                class="password-toggle"
+                aria-controls="password"
+                aria-pressed="false"
+              >Show</button>
+            </div>
+          </div>
+
+          <button id="login-submit" type="submit" class="btn btn-primary btn-block" data-i18n="auth.loginSubmit">Login</button>
+        </form>
+
+        <p class="form-footer">
+          <span data-i18n="auth.noAccount">Don't have an account?</span>
+          <a href="register.html" data-i18n="auth.registerLink">Register here</a>
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initNavbar, initPasswordToggles, setAlert, setButtonLoading } from './js/utils/ui.js';
+    import { t } from './js/utils/i18n.js';
+    import { loginUser, redirectByRole, redirectIfAuthenticated } from './js/auth/auth.js';
+
+    await initNavbar('login');
+    initPasswordToggles();
+    await redirectIfAuthenticated();
+
+    const form = document.getElementById('login-form');
+    const alertEl = document.getElementById('login-alert');
+    const submitBtn = document.getElementById('login-submit');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setAlert(alertEl, '');
+
+      if (!form.reportValidity()) {
+        const firstInvalid = form.querySelector(':invalid');
+        firstInvalid?.focus();
+        return;
+      }
+
+      const email = form.email.value.trim();
+      const password = form.password.value;
+
+      setButtonLoading(submitBtn, true, t('auth.loggingIn', 'Signing in...'), t('auth.loginSubmit', 'Login'));
+
+      const { profile, error } = await loginUser({ email, password });
+
+      if (error) {
+        setButtonLoading(submitBtn, false, t('auth.loggingIn', 'Signing in...'), t('auth.loginSubmit', 'Login'));
+        const msg = error.message?.toLowerCase().includes('invalid')
+          ? t('auth.errorInvalidCredentials')
+          : (error.message || t('auth.errorGeneric'));
+        setAlert(alertEl, msg, 'error');
+        return;
+      }
+
+      if (!profile) {
+        setButtonLoading(submitBtn, false, t('auth.loggingIn', 'Signing in...'), t('auth.loginSubmit', 'Login'));
+        setAlert(alertEl, t('auth.errorProfileMissing'), 'error');
+        return;
+      }
+
+      redirectByRole(profile.role);
+    });
+  </script>
+</body>
+</html>

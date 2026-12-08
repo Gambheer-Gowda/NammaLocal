@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-title="dashboard.customerTitle">Customer Dashboard | Local Business Portal</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <div id="dash-loading" class="card loading-state" data-i18n="dashboard.loading">Checking your session...</div>
+      <div id="dash-error" class="alert alert-error" role="status" aria-live="polite" hidden></div>
+
+      <section id="dash-content" class="card" hidden>
+        <span class="badge" data-i18n="roles.customer">Customer</span>
+        <h1 class="card-title" data-i18n="dashboard.customerTitle">Customer Dashboard</h1>
+        <p class="card-subtitle" data-i18n="dashboard.customerSubtitle">Your customer account is ready. Discovery and profile features will appear here in upcoming phases.</p>
+
+        <p>
+          <strong data-i18n="dashboard.welcome">Welcome</strong>:
+          <span id="user-name"></span>
+        </p>
+        <p>
+          <strong data-i18n="dashboard.emailLabel">Email</strong>:
+          <span id="user-email"></span>
+        </p>
+
+        <div class="actions-row">
+          <button id="dash-logout" type="button" class="btn btn-outline" data-i18n="dashboard.logoutBtn">Logout</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initNavbar, setAlert } from '../js/utils/ui.js';
+    import { t } from '../js/utils/i18n.js';
+    import { requireAuth, logoutUser } from '../js/auth/auth.js';
+
+    await initNavbar('dashboard');
+
+    const loadingEl = document.getElementById('dash-loading');
+    const errorEl = document.getElementById('dash-error');
+    const contentEl = document.getElementById('dash-content');
+
+    const auth = await requireAuth(['customer']);
+    loadingEl.hidden = true;
+
+    if (auth && !auth.profile) {
+      setAlert(errorEl, t('auth.errorProfileMissing'), 'error');
+    } else if (auth?.profile) {
+      document.getElementById('user-name').textContent = auth.profile.full_name || auth.profile.email || '';
+      document.getElementById('user-email').textContent = auth.profile.email || auth.user?.email || '';
+      contentEl.hidden = false;
+
+      document.getElementById('dash-logout').addEventListener('click', () => {
+        logoutUser();
+      });
+    }
+  </script>
+</body>
+</html>
