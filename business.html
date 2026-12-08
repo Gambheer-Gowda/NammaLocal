@@ -15,8 +15,9 @@
   <script type="module">
     import { initNavbar } from './js/utils/ui.js';
     import { t } from './js/utils/i18n.js';
+    import { enquiry, reviewForm } from './js/services/customerActions.js';
     import { getShops, getShop, el, summary, whatsappLink } from './js/services/discoverService.js';
-    await initNavbar('home');
+    const auth = await initNavbar('home');
     const box = document.getElementById('shop');
     const id = new URLSearchParams(location.search).get('id');
     box.textContent = t('explore.loading');
@@ -50,6 +51,7 @@
       section('explore.catalogue', s.products.filter((p) => p.is_active).map((p) => `${p.name}: ₹${p.price} (${p.availability})`));
       section('explore.offers', s.offers.filter((o) => o.starts_on <= today && o.ends_on >= today).map((o) => `${o.title}. ${o.description || ''}`));
       section('explore.reviews', s.reviews.filter((r) => !r.is_hidden).map((r) => `${r.reviewer_name}, ${r.rating}★: ${r.comment || ''}`));
+      box.append(enquiry(s), reviewForm(s, auth));
     }
     document.addEventListener('languagechange', render);
     render();

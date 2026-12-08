@@ -227,6 +227,24 @@
     "collected": "Udhaar collected",
     "profit": "Estimated profit",
     "count": "Bills",
-    "average": "Average bill"
+    "average": "Average bill",
+    "offers": "Offers",
+    "qr": "Shop QR",
+    "details": "Details",
+    "checkOffer": "Enter a title and valid dates.",
+    "expired": "expired",
+    "needApproval": "QR is available after your shop is approved.",
+    "download": "Download",
+    "print": "Print"
+  },
+  "visit": {
+    "enquiry": "Enquiry list",
+    "send": "Send on WhatsApp",
+    "pick": "Enter a quantity for at least one item.",
+    "hello": "Hello, I want to ask about:",
+    "write": "Your review",
+    "login": "Log in as a customer to review",
+    "onlyCustomer": "Only customer accounts can review.",
+    "save": "Save review"
   }
 }

@@ -5,7 +5,7 @@ import { requireAuth } from '../auth/auth.js';
 import { getOwnerBusiness } from '../services/businessService.js';
 import { el, whatsappLink } from '../services/discoverService.js';
 
-const PAGES = ['products', 'billing', 'sales', 'udhaar', 'expenses', 'day-summary'];
+const PAGES = ['products', 'billing', 'sales', 'udhaar', 'expenses', 'day-summary', 'offers', 'qr'];
 const L = (k) => t(`shop.${k}`);
 const money = (n) => `₹${Number(n).toFixed(2)}`;
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
@@ -51,6 +51,33 @@ const balance = (c) => c.credit_entries
 const customers = () => run(mine('credit_customers', '*, credit_entries(*, bills(status))'));
 
 const views = {
+  async offers() {
+    const title = field('title'), details = field('details'), from = field('from', 'date'), to = field('to', 'date');
+    from.input.value = to.input.value = today();
+    const items = await run(mine('offers'));
+    return [title.wrap, details.wrap, from.wrap, to.wrap, button('add', async () => {
+      if (!title.input.value.trim() || !from.input.value || to.input.value < from.input.value) { alert(L('checkOffer')); return; }
+      await run(db.from('offers').insert({ business_id: shop.id, title: title.input.value.trim(), description: details.input.value.trim() || null, starts_on: from.input.value, ends_on: to.input.value }));
+      await draw();
+    }), ...list(items.map((o) => row(`${o.title} | ${o.starts_on} - ${o.ends_on}${o.ends_on < today() ? ` (${L('expired')})` : ''}`,
+      button('delete', async () => {
+        if (confirm(L('confirm'))) { await run(db.from('offers').delete().eq('id', o.id)); await draw(); }
+      }))))];
+  },
+
+  async qr() {
+    if (shop.status !== 'approved') return [el('p', L('needApproval'))];
+    const url = new URL(`../business.html?id=${shop.id}`, location.href).href;
+    const code = el('div', null, 'card');
+    new QRCode(code, { text: url, width: 240, height: 240 });
+    return [el('h2', shop.name), code, el('p', url), button('download', async () => {
+      const a = el('a');
+      a.href = code.querySelector('canvas').toDataURL('image/png');
+      a.download = 'shop-qr.png';
+      a.click();
+    }), button('print', async () => window.print())];
+  },
+
   async products() {
     const name = field('name'), price = field('price', 'number');
     const items = await run(mine('products'));
