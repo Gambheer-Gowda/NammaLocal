@@ -287,7 +287,32 @@
     "needApproval": "QR is available after your shop is approved.",
     "download": "Download",
     "print": "Print",
-    "analytics": "Analytics"
+    "analytics": "Analytics",
+    "printBill": "Print bill"
+  },
+  "bill": {
+    "title": "Bill / Receipt",
+    "missingId": "No bill selected.",
+    "notFound": "Bill not found or you do not have access.",
+    "backToSales": "Back to Sales",
+    "newBill": "New Bill",
+    "a4Mode": "A4",
+    "thermalMode": "Thermal (80mm)",
+    "billNumber": "Bill No.",
+    "dateTime": "Date & Time",
+    "paymentType": "Payment",
+    "status": "Status",
+    "customer": "Customer",
+    "item": "Item",
+    "qty": "Qty",
+    "rate": "Rate",
+    "amount": "Amount",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "total": "Total",
+    "amountPaid": "Amount Paid",
+    "balanceDue": "Balance Due",
+    "thankYou": "Thank you for your business!"
   },
   "analytics": {
     "title": "Analytics",

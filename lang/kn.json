@@ -287,7 +287,32 @@
     "needApproval": "ಅಂಗಡಿ ಅನುಮೋದನೆಯಾದ ನಂತರ QR ಸಿಗುತ್ತದೆ.",
     "download": "ಡೌನ್‌ಲೋಡ್",
     "print": "ಮುದ್ರಿಸಿ",
-    "analytics": "ವಿಶ್ಲೇಷಣೆ"
+    "analytics": "ವಿಶ್ಲೇಷಣೆ",
+    "printBill": "ಬಿಲ್ ಮುದ್ರಿಸಿ"
+  },
+  "bill": {
+    "title": "ಬಿಲ್ / ರಸೀದಿ",
+    "missingId": "ಯಾವುದೇ ಬಿಲ್ ಆಯ್ಕೆಯಾಗಿಲ್ಲ.",
+    "notFound": "ಬಿಲ್ ಕಂಡುಬಂದಿಲ್ಲ ಅಥವಾ ನಿಮಗೆ ಪ್ರವೇಶವಿಲ್ಲ.",
+    "backToSales": "ಮಾರಾಟಕ್ಕೆ ಹಿಂತಿರುಗಿ",
+    "newBill": "ಹೊಸ ಬಿಲ್",
+    "a4Mode": "A4",
+    "thermalMode": "ಥರ್ಮಲ್ (80mm)",
+    "billNumber": "ಬಿಲ್ ಸಂಖ್ಯೆ",
+    "dateTime": "ದಿನಾಂಕ ಮತ್ತು ಸಮಯ",
+    "paymentType": "ಪಾವತಿ",
+    "status": "ಸ್ಥಿತಿ",
+    "customer": "ಗ್ರಾಹಕ",
+    "item": "ವಸ್ತು",
+    "qty": "ಪ್ರಮಾಣ",
+    "rate": "ದರ",
+    "amount": "ಮೊತ್ತ",
+    "subtotal": "ಉಪ ಒಟ್ಟು",
+    "discount": "ರಿಯಾಯಿತಿ",
+    "total": "ಒಟ್ಟು",
+    "amountPaid": "ಪಾವತಿಸಿದ ಮೊತ್ತ",
+    "balanceDue": "ಬಾಕಿ ಮೊತ್ತ",
+    "thankYou": "ನಿಮ್ಮ ವ್ಯಾಪಾರಕ್ಕೆ ಧನ್ಯವಾದಗಳು!"
   },
   "analytics": {
     "title": "ವಿಶ್ಲೇಷಣೆ",

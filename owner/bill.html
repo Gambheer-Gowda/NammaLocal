@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-title="bill.title">Bill / Receipt | Local Business Portal</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <style>
+    .bill-sheet {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+    }
+
+    .bill-sheet.receipt-thermal {
+      max-width: 80mm;
+      padding: 4mm;
+      font-size: 12px;
+      border-radius: 0;
+    }
+
+    .bill-header {
+      text-align: center;
+      border-bottom: 1px dashed var(--color-border);
+      padding-bottom: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+
+    .bill-shop-name {
+      margin: 0 0 var(--space-1);
+      font-size: 1.35rem;
+    }
+
+    .bill-sheet.receipt-thermal .bill-shop-name {
+      font-size: 1.05rem;
+    }
+
+    .bill-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+      font-size: 0.9rem;
+    }
+
+    .bill-sheet.receipt-thermal .bill-meta {
+      grid-template-columns: 1fr;
+      font-size: 11px;
+    }
+
+    .bill-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: var(--space-4);
+    }
+
+    .bill-table th,
+    .bill-table td {
+      padding: var(--space-2);
+      border-bottom: 1px solid var(--color-border);
+      text-align: left;
+    }
+
+    .bill-table th.num,
+    .bill-table td.num {
+      text-align: right;
+    }
+
+    .bill-totals {
+      margin-left: auto;
+      max-width: 280px;
+      display: grid;
+      gap: var(--space-2);
+    }
+
+    .bill-sheet.receipt-thermal .bill-totals {
+      max-width: 100%;
+    }
+
+    .bill-total-row {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .bill-total-row.grand {
+      font-weight: 700;
+      font-size: 1.1rem;
+      border-top: 1px dashed var(--color-border);
+      padding-top: var(--space-2);
+    }
+
+    .bill-footer {
+      text-align: center;
+      margin-top: var(--space-6);
+      padding-top: var(--space-3);
+      border-top: 1px dashed var(--color-border);
+      color: var(--color-text-muted);
+      font-size: 0.9rem;
+    }
+
+    @media print {
+      #navbar-root,
+      .no-print {
+        display: none !important;
+      }
+
+      body {
+        background: #fff;
+      }
+
+      .page-main {
+        padding: 0;
+      }
+
+      .container {
+        max-width: none;
+        padding: 0;
+      }
+
+      .bill-sheet {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+
+      .bill-sheet.receipt-thermal {
+        width: 80mm;
+        max-width: 80mm;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="actions-row no-print" style="margin-bottom: var(--space-4);">
+        <a href="sales.html" class="btn btn-outline btn-sm" data-i18n="bill.backToSales">Back to Sales</a>
+        <a href="billing.html" class="btn btn-outline btn-sm" data-i18n="bill.newBill">New Bill</a>
+        <button id="mode-a4-btn" type="button" class="btn btn-primary btn-sm" aria-pressed="true" data-i18n="bill.a4Mode">A4</button>
+        <button id="mode-thermal-btn" type="button" class="btn btn-outline btn-sm" aria-pressed="false" data-i18n="bill.thermalMode">Thermal (80mm)</button>
+        <button id="print-btn" type="button" class="btn btn-primary btn-sm" data-i18n="shop.print" hidden>Print</button>
+      </div>
+
+      <div id="bill-loading" class="card loading-state" data-i18n="dashboard.loading">Checking your session...</div>
+      <div id="bill-error" class="alert alert-error" role="status" aria-live="polite" hidden></div>
+
+      <article id="bill-sheet" class="bill-sheet" hidden>
+        <header class="bill-header">
+          <h1 id="shop-name" class="bill-shop-name"></h1>
+          <p id="shop-address" class="card-subtitle"></p>
+          <p id="shop-phone" class="card-subtitle"></p>
+          <span id="bill-status-badge" class="badge" hidden></span>
+        </header>
+
+        <section class="bill-meta">
+          <div><strong data-i18n="bill.billNumber">Bill No.</strong>: <span id="bill-number"></span></div>
+          <div><strong data-i18n="bill.dateTime">Date &amp; Time</strong>: <span id="bill-date"></span></div>
+          <div><strong data-i18n="bill.paymentType">Payment</strong>: <span id="bill-payment"></span></div>
+          <div><strong data-i18n="bill.status">Status</strong>: <span id="bill-status"></span></div>
+          <div id="bill-customer-wrap" hidden><strong data-i18n="bill.customer">Customer</strong>: <span id="bill-customer"></span></div>
+        </section>
+
+        <table class="bill-table">
+          <thead>
+            <tr>
+              <th data-i18n="bill.item">Item</th>
+              <th class="num" data-i18n="bill.qty">Qty</th>
+              <th class="num" data-i18n="bill.rate">Rate</th>
+              <th class="num" data-i18n="bill.amount">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="bill-items-body"></tbody>
+        </table>
+
+        <section class="bill-totals">
+          <div class="bill-total-row">
+            <span data-i18n="bill.subtotal">Subtotal</span>
+            <span id="bill-subtotal"></span>
+          </div>
+          <div id="bill-discount-row" class="bill-total-row" hidden>
+            <span data-i18n="bill.discount">Discount</span>
+            <span id="bill-discount"></span>
+          </div>
+          <div class="bill-total-row grand">
+            <span data-i18n="bill.total">Total</span>
+            <span id="bill-total"></span>
+          </div>
+          <div class="bill-total-row">
+            <span data-i18n="bill.amountPaid">Amount Paid</span>
+            <span id="bill-paid"></span>
+          </div>
+          <div class="bill-total-row">
+            <span data-i18n="bill.balanceDue">Balance Due</span>
+            <span id="bill-balance"></span>
+          </div>
+        </section>
+
+        <footer class="bill-footer" data-i18n="bill.thankYou">Thank you for your business!</footer>
+      </article>
+    </div>
+  </main>
+
+  <script type="module">
+    import { supabase as db } from '../js/config/supabase.js';
+    import { initNavbar, setAlert } from '../js/utils/ui.js';
+    import { t } from '../js/utils/i18n.js';
+    import { requireAuth } from '../js/auth/auth.js';
+    import { getOwnerBusiness } from '../js/services/businessService.js';
+
+    const money = (n) => `₹${Number(n || 0).toFixed(2)}`;
+    const formatIst = (iso) => new Date(iso).toLocaleString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
+
+    await initNavbar('dashboard');
+
+    const loadingEl = document.getElementById('bill-loading');
+    const errorEl = document.getElementById('bill-error');
+    const sheetEl = document.getElementById('bill-sheet');
+    const printBtn = document.getElementById('print-btn');
+    const a4Btn = document.getElementById('mode-a4-btn');
+    const thermalBtn = document.getElementById('mode-thermal-btn');
+
+    const billId = new URLSearchParams(location.search).get('id');
+    let currentShop = null;
+    let currentBill = null;
+
+    a4Btn.addEventListener('click', () => setMode(false));
+    thermalBtn.addEventListener('click', () => setMode(true));
+    printBtn.addEventListener('click', () => window.print());
+
+    function setMode(isThermal) {
+      sheetEl.classList.toggle('receipt-thermal', isThermal);
+      a4Btn.className = `btn btn-sm ${isThermal ? 'btn-outline' : 'btn-primary'}`;
+      thermalBtn.className = `btn btn-sm ${isThermal ? 'btn-primary' : 'btn-outline'}`;
+      a4Btn.setAttribute('aria-pressed', String(!isThermal));
+      thermalBtn.setAttribute('aria-pressed', String(isThermal));
+    }
+
+    const auth = await requireAuth(['owner']);
+    if (!auth || !auth.profile) {
+      loadingEl.hidden = true;
+    } else if (!billId) {
+      loadingEl.hidden = true;
+      setAlert(errorEl, t('bill.missingId'), 'error');
+    } else {
+      const { data: shop, error: shopError } = await getOwnerBusiness(auth.user.id);
+      if (shopError) {
+        loadingEl.hidden = true;
+        setAlert(errorEl, shopError.message || t('auth.errorGeneric'), 'error');
+      } else if (!shop) {
+        loadingEl.hidden = true;
+        setAlert(errorEl, t('shop.noShop'), 'error');
+      } else {
+        const { data: bill, error: billError } = await db
+          .from('bills')
+          .select('*, bill_items(*), credit_entries(credit_customers(name, phone))')
+          .eq('id', billId)
+          .eq('business_id', shop.id)
+          .maybeSingle();
+
+        loadingEl.hidden = true;
+
+        if (billError) {
+          setAlert(errorEl, billError.message || t('auth.errorGeneric'), 'error');
+        } else if (!bill) {
+          setAlert(errorEl, t('bill.notFound'), 'error');
+        } else {
+          currentShop = shop;
+          currentBill = bill;
+          renderBill();
+          document.addEventListener('languagechange', renderBill);
+        }
+      }
+    }
+
+    function renderBill() {
+      if (!currentShop || !currentBill) return;
+
+      document.getElementById('shop-name').textContent = currentShop.name;
+      document.getElementById('shop-address').textContent = `${currentShop.address}, ${currentShop.locality}`;
+      document.getElementById('shop-phone').textContent = `${t('shop.phone')}: ${currentShop.phone}`;
+
+      const statusBadge = document.getElementById('bill-status-badge');
+      if (currentBill.status === 'cancelled') {
+        statusBadge.className = 'badge badge-rejected';
+        statusBadge.textContent = t('shop.cancelled');
+        statusBadge.hidden = false;
+      } else {
+        statusBadge.hidden = true;
+      }
+
+      document.getElementById('bill-number').textContent = currentBill.bill_number;
+      document.getElementById('bill-date').textContent = formatIst(currentBill.created_at);
+      document.getElementById('bill-payment').textContent = t(`shop.${currentBill.payment_type}`, currentBill.payment_type);
+      document.getElementById('bill-status').textContent = t(`shop.${currentBill.status}`, currentBill.status);
+
+      const customer = currentBill.credit_entries?.[0]?.credit_customers;
+      const customerWrap = document.getElementById('bill-customer-wrap');
+      if (customer) {
+        document.getElementById('bill-customer').textContent = customer.phone
+          ? `${customer.name} (${customer.phone})`
+          : customer.name;
+        customerWrap.hidden = false;
+      } else {
+        customerWrap.hidden = true;
+      }
+
+      const tbody = document.getElementById('bill-items-body');
+      tbody.textContent = '';
+      for (const item of currentBill.bill_items || []) {
+        const tr = document.createElement('tr');
+        const tdName = document.createElement('td');
+        tdName.textContent = item.item_name;
+        const tdQty = document.createElement('td');
+        tdQty.className = 'num';
+        tdQty.textContent = String(item.quantity);
+        const tdRate = document.createElement('td');
+        tdRate.className = 'num';
+        tdRate.textContent = money(item.unit_price);
+        const tdAmt = document.createElement('td');
+        tdAmt.className = 'num';
+        tdAmt.textContent = money(item.line_total);
+        tr.append(tdName, tdQty, tdRate, tdAmt);
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById('bill-subtotal').textContent = money(currentBill.subtotal);
+
+      const discountRow = document.getElementById('bill-discount-row');
+      if (Number(currentBill.discount) > 0) {
+        document.getElementById('bill-discount').textContent = `-${money(currentBill.discount)}`;
+        discountRow.hidden = false;
+      } else {
+        discountRow.hidden = true;
+      }
+
+      const total = Number(currentBill.total_amount);
+      const isPaid = currentBill.payment_type === 'paid';
+      document.getElementById('bill-total').textContent = money(total);
+      document.getElementById('bill-paid').textContent = money(isPaid ? total : 0);
+      document.getElementById('bill-balance').textContent = money(isPaid ? 0 : total);
+
+      sheetEl.hidden = false;
+      printBtn.hidden = false;
+    }
+  </script>
+</body>
+</html>

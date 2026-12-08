@@ -123,7 +123,9 @@ const views = {
       const send = el('a', L('send'), 'btn btn-primary');
       send.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
       send.target = '_blank';
-      result.replaceChildren(el('p', `${L('saved')} ${bill.bill_number}`), send);
+      const printLink = el('a', L('printBill'), 'btn btn-outline');
+      printLink.href = `bill.html?id=${encodeURIComponent(bill.id)}`;
+      result.replaceChildren(el('p', `${L('saved')} ${bill.bill_number}`), send, printLink);
       [...qty, discount].forEach((f) => { f.input.value = ''; });
       refresh();
     }), result];
@@ -131,11 +133,17 @@ const views = {
 
   async sales() {
     const bills = await run(mine('bills', '*, bill_items(*)'));
-    return list(bills.map((b) => row(
-      `${b.bill_number} | ${new Date(b.created_at).toLocaleDateString('en-IN')} | ${money(b.total_amount)} | ${L(b.payment_type)} | ${L(b.status)} | ${b.bill_items.map((i) => `${i.item_name} x ${i.quantity}`).join(', ')}`,
-      ...(b.status === 'completed' ? [button('cancel', async () => {
-        if (confirm(L('confirm'))) { await run(db.rpc('cancel_bill', { bill_id: b.id })); await draw(); }
-      })] : []))));
+    return list(bills.map((b) => {
+      const printLink = el('a', L('printBill'), 'btn btn-outline btn-sm');
+      printLink.href = `bill.html?id=${encodeURIComponent(b.id)}`;
+      return row(
+        `${b.bill_number} | ${new Date(b.created_at).toLocaleDateString('en-IN')} | ${money(b.total_amount)} | ${L(b.payment_type)} | ${L(b.status)} | ${b.bill_items.map((i) => `${i.item_name} x ${i.quantity}`).join(', ')}`,
+        printLink,
+        ...(b.status === 'completed' ? [button('cancel', async () => {
+          if (confirm(L('confirm'))) { await run(db.rpc('cancel_bill', { bill_id: b.id })); await draw(); }
+        })] : [])
+      );
+    }));
   },
 
   async udhaar() {
