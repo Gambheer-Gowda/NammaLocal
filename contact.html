@@ -102,27 +102,49 @@
       }
 
       submitBtn.disabled = true;
+      const defaultBtnText = submitBtn.textContent;
+      submitBtn.textContent = t('contact.sending', 'Sending...');
       setAlert(alertEl, '');
 
+      const payload = { name, email, topic, message };
       try {
-        const res = await fetch(apiUrl('/api/contact'), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email, topic, message }),
-        });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err.error || 'Failed to send message');
+        let sent = false;
+        try {
+          const res = await fetch(apiUrl('/api/contact'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (res.ok) sent = true;
+        } catch {
+          // Fall through to direct FormSubmit AJAX
         }
+
+        if (!sent) {
+          const fsRes = await fetch('https://formsubmit.co/ajax/gambheergowdart@gmail.com', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              name,
+              email,
+              _replyto: email,
+              _subject: `[NammaLocal Contact] ${topic} - ${name}`,
+              topic,
+              message,
+            }),
+          });
+          if (!fsRes.ok) {
+            throw new Error('Could not deliver message right now. Please try again.');
+          }
+        }
+
         setAlert(alertEl, t('contact.sentSuccess', 'Thank you! Your message has been sent to gambheergowdart@gmail.com.'), 'success');
         document.getElementById('contact-message').value = '';
       } catch (err) {
-        const subject = encodeURIComponent(`[NammaLocal Contact] ${topic} - ${name}`);
-        const body = encodeURIComponent(`From: ${name} (${email})\nTopic: ${topic}\n\n${message}`);
-        window.location.href = `mailto:gambheergowdart@gmail.com?subject=${subject}&body=${body}`;
-        setAlert(alertEl, 'Opening your email app to send directly to gambheergowdart@gmail.com.', 'success');
+        setAlert(alertEl, err.message || t('auth.errorGeneric', 'Something went wrong. Please try again.'), 'error');
       } finally {
         submitBtn.disabled = false;
+        submitBtn.textContent = defaultBtnText;
       }
     });
   </script>
