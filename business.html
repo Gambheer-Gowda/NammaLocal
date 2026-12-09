@@ -56,12 +56,19 @@
       } else {
         for (const p of activeProducts) {
           const item = el('div', null, 'detail-item');
+          item.style.display = 'flex';
+          item.style.flexDirection = 'row';
+          item.style.alignItems = 'center';
+          item.style.gap = '12px';
           if (p.image_url) {
             const img = el('img');
             img.src = p.image_url;
             img.alt = p.name;
-            img.style.maxHeight = '64px';
-            img.style.borderRadius = '6px';
+            img.style.width = '64px';
+            img.style.height = '64px';
+            img.style.objectFit = 'cover';
+            img.style.flexShrink = '0';
+            img.style.borderRadius = '8px';
             item.append(img);
           }
           item.append(el('span', `${p.name}: ₹${p.price} (${p.availability})`));
