@@ -52,6 +52,8 @@ create table if not exists public.businesses (
   image_url text,
   geo_tag_photo_url text,
   license_photo_url text,
+  sponsored_until timestamptz,
+  sponsorship_plan text check (sponsorship_plan in ('weekly', 'monthly')),
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
   rejection_reason text,
   created_at timestamptz not null default now()

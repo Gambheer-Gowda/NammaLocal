@@ -41,7 +41,7 @@
   <script type="module">
     import { initNavbar, initScrollReveal } from './js/utils/ui.js';
     import { t, getLang } from './js/utils/i18n.js';
-    import { getShops, getShop, el, summary, whatsappLink } from './js/services/discoverService.js';
+    import { getShops, getShop, el, summary, whatsappLink, isSponsored } from './js/services/discoverService.js';
     import { recommendShops } from './js/services/aiService.js';
     await initNavbar('explore');
     const $ = (id) => document.getElementById(id);
@@ -72,6 +72,11 @@
         }
         const link = el('a', t('explore.view'), 'btn btn-primary btn-sm');
         link.href = `business.html?id=${s.id}`;
+        if (isSponsored(s)) {
+          const spBadge = el('span', t('explore.sponsored', 'Sponsored'), 'badge');
+          spBadge.style.marginBottom = '8px';
+          card.append(spBadge);
+        }
         card.append(el('h2', s.name), el('p', [s.categories?.name, s.locality].filter(Boolean).join(', ')),
           el('p', s.description || ''), el('p', s.phone), summary(s), link);
         return card;

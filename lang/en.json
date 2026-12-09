@@ -273,6 +273,7 @@
     "open": "Open",
     "closed": "Closed",
     "noRating": "No ratings yet",
+    "sponsored": "Sponsored",
     "none": "Nothing added yet.",
     "whatsapp": "WhatsApp",
     "directions": "Directions",
@@ -339,6 +340,7 @@
     "average": "Average bill",
     "offers": "Offers",
     "qr": "Shop QR",
+    "sponsorship": "Sponsorship",
     "settings": "Settings",
     "details": "Details",
     "checkOffer": "Enter a title and valid dates.",
@@ -505,5 +507,21 @@
     "chipRegister": "How do I register a shop?",
     "chipBilling": "How do billing & udhaar work?",
     "chipEnquiry": "How to send a WhatsApp enquiry?"
+  },
+  "sponsorship": {
+    "title": "Category Sponsorship",
+    "subtitle": "Feature your shop at the top of your category whenever customers search on Explore.",
+    "statusLabel": "Sponsorship Status",
+    "activeUntil": "Active until",
+    "notActive": "Not sponsored",
+    "weeklyBadge": "7 Days",
+    "weeklyTitle": "Weekly Sponsorship",
+    "weeklyDesc": "Appear at the top of your category & search results for 7 days.",
+    "weeklyBtn": "Sponsor 1 Week (₹1,000)",
+    "monthlyBadge": "30 Days • Best Value",
+    "monthlyTitle": "Monthly Sponsorship",
+    "monthlyDesc": "Appear at the top of your category & search results for 30 days.",
+    "monthlyBtn": "Sponsor 1 Month (₹3,000)",
+    "activated": "Sponsorship activated! Payment ID"
   }
 }

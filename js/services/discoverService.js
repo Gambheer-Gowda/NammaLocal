@@ -4,7 +4,14 @@ import { t } from '../utils/i18n.js';
 const SELECT = '*, categories(name), business_hours(*), products(*), offers(*), reviews(*)';
 const approved = () => supabase.from('businesses').select(SELECT).eq('status', 'approved');
 
-export const getShops = () => approved().order('created_at', { ascending: false });
+export const isSponsored = (shop) => Boolean(shop?.sponsored_until && new Date(shop.sponsored_until).getTime() > Date.now());
+
+export async function getShops() {
+  const { data, error } = await approved().order('created_at', { ascending: false });
+  if (error || !Array.isArray(data)) return { data, error };
+  const sorted = [...data].sort((a, b) => Number(isSponsored(b)) - Number(isSponsored(a)));
+  return { data: sorted, error: null };
+}
 export const getShop = (id) => approved().eq('id', id).maybeSingle();
 
 export function el(tag, text, className) {

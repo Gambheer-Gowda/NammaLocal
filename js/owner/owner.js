@@ -14,7 +14,7 @@ import {
   deleteOwnedFile,
 } from '../services/storageService.js';
 
-const PAGES = ['products', 'billing', 'sales', 'udhaar', 'expenses', 'day-summary', 'analytics', 'offers', 'qr', 'settings'];
+const PAGES = ['products', 'billing', 'sales', 'udhaar', 'expenses', 'day-summary', 'analytics', 'offers', 'qr', 'sponsorship', 'settings'];
 const L = (k) => t(`shop.${k}`);
 const money = (n) => `₹${Number(n).toFixed(2)}`;
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });

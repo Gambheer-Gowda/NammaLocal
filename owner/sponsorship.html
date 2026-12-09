@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-title="sponsorship.title">Sponsorship | ನಮ್ಮ Local</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+</head>
+<body data-page="sponsorship">
+  <div id="navbar-root"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <div id="owner-nav" class="actions-row"></div>
+
+      <div class="section-header">
+        <div>
+          <h1 class="card-title" data-i18n="sponsorship.title">Category Sponsorship</h1>
+          <p class="card-subtitle" data-i18n="sponsorship.subtitle">Feature your shop at the top of your category whenever customers search on Explore.</p>
+        </div>
+      </div>
+
+      <div id="sp-loading" class="card loading-state" data-i18n="dashboard.loading">Checking your session...</div>
+      <div id="sp-alert" class="alert" role="status" aria-live="polite" hidden></div>
+
+      <div id="sp-noshop" class="card" hidden>
+        <p data-i18n="shop.noShop">Register your business first.</p>
+        <a href="business-profile.html" class="btn btn-primary btn-sm" data-i18n="business.registerBtn">Register Business</a>
+      </div>
+
+      <section id="sp-content" hidden>
+        <div class="card" style="margin-bottom: var(--space-5);">
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label" data-i18n="business.nameLabel">Business Name</span>
+              <span id="sp-biz-name" class="detail-value">-</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label" data-i18n="business.categoryLabel">Business Category</span>
+              <span id="sp-biz-cat" class="detail-value">-</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label" data-i18n="sponsorship.statusLabel">Sponsorship Status</span>
+              <span id="sp-status" class="detail-value">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="sp-need-approval" class="alert alert-error" hidden data-i18n="shop.needApproval">Your business must be approved by an admin before sponsoring.</div>
+
+        <div id="sp-plans" class="form-grid">
+          <article class="card">
+            <span class="badge" data-i18n="sponsorship.weeklyBadge">7 Days</span>
+            <h2 class="card-title" style="margin-top: var(--space-3);" data-i18n="sponsorship.weeklyTitle">Weekly Sponsorship</h2>
+            <p class="stat-value" style="margin-bottom: var(--space-2);">₹1,000</p>
+            <p class="card-subtitle" data-i18n="sponsorship.weeklyDesc">Appear at the top of your category &amp; search results for 7 days.</p>
+            <button id="buy-weekly" type="button" class="btn btn-primary" data-i18n="sponsorship.weeklyBtn">Sponsor 1 Week (₹1,000)</button>
+          </article>
+
+          <article class="card">
+            <span class="badge" data-i18n="sponsorship.monthlyBadge">30 Days • Best Value</span>
+            <h2 class="card-title" style="margin-top: var(--space-3);" data-i18n="sponsorship.monthlyTitle">Monthly Sponsorship</h2>
+            <p class="stat-value" style="margin-bottom: var(--space-2);">₹3,000</p>
+            <p class="card-subtitle" data-i18n="sponsorship.monthlyDesc">Appear at the top of your category &amp; search results for 30 days.</p>
+            <button id="buy-monthly" type="button" class="btn btn-primary" data-i18n="sponsorship.monthlyBtn">Sponsor 1 Month (₹3,000)</button>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initNavbar, setAlert } from '../js/utils/ui.js';
+    import { t } from '../js/utils/i18n.js';
+    import { requireAuth } from '../js/auth/auth.js';
+    import { getOwnerBusiness, activateSponsorship } from '../js/services/businessService.js';
+    import { openRazorpayCheckout } from '../js/services/paymentService.js';
+
+    const PAGES = ['products', 'billing', 'sales', 'udhaar', 'expenses', 'day-summary', 'analytics', 'offers', 'qr', 'sponsorship', 'settings'];
+    await initNavbar('dashboard');
+
+    const navEl = document.getElementById('owner-nav');
+    const loadingEl = document.getElementById('sp-loading');
+    const alertEl = document.getElementById('sp-alert');
+    const noShopEl = document.getElementById('sp-noshop');
+    const contentEl = document.getElementById('sp-content');
+
+    function renderOwnerNav() {
+      navEl.textContent = '';
+      for (const p of ['dashboard', ...PAGES]) {
+        const a = document.createElement('a');
+        a.href = `${p}.html`;
+        a.className = `btn btn-sm ${p === 'sponsorship' ? 'btn-primary' : 'btn-outline'}`;
+        a.setAttribute('data-i18n', `shop.${p}`);
+        a.textContent = t(`shop.${p}`, p);
+        navEl.appendChild(a);
+      }
+    }
+
+    let currentBiz = null;
+
+    function syncStatus() {
+      if (!currentBiz) return;
+      document.getElementById('sp-biz-name').textContent = currentBiz.name;
+      document.getElementById('sp-biz-cat').textContent = currentBiz.categories?.name || '-';
+      const until = currentBiz.sponsored_until ? new Date(currentBiz.sponsored_until) : null;
+      const isActive = Boolean(until && until.getTime() > Date.now());
+      document.getElementById('sp-status').textContent = isActive
+        ? `${t('sponsorship.activeUntil', 'Active until')} ${until.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}`
+        : t('sponsorship.notActive', 'Not sponsored');
+
+      const approved = currentBiz.status === 'approved';
+      document.getElementById('sp-need-approval').hidden = approved;
+      document.getElementById('buy-weekly').disabled = !approved;
+      document.getElementById('buy-monthly').disabled = !approved;
+    }
+
+    async function handlePurchase(plan, amountInr) {
+      if (!currentBiz || currentBiz.status !== 'approved') return;
+      setAlert(alertEl, '');
+      const weeklyBtn = document.getElementById('buy-weekly');
+      const monthlyBtn = document.getElementById('buy-monthly');
+      weeklyBtn.disabled = true;
+      monthlyBtn.disabled = true;
+
+      try {
+        const res = await openRazorpayCheckout({
+          amountInr,
+          shopName: currentBiz.name,
+          description: plan === 'monthly' ? 'Monthly Category Sponsorship (30 Days)' : 'Weekly Category Sponsorship (7 Days)',
+          prefill: {
+            name: auth.profile.full_name || currentBiz.owner_name,
+            email: auth.profile.email || '',
+            contact: currentBiz.phone || '',
+          },
+        });
+
+        if (!res.ok) {
+          if (res.reason !== 'DISMISSED') {
+            setAlert(alertEl, res.error || t('auth.errorGeneric'), 'error');
+          }
+          return;
+        }
+
+        const { data: updated, error: updateErr } = await activateSponsorship({
+          businessId: currentBiz.id,
+          plan,
+          currentUntil: currentBiz.sponsored_until,
+        });
+
+        if (updateErr) {
+          setAlert(alertEl, updateErr.message || t('auth.errorGeneric'), 'error');
+          return;
+        }
+
+        currentBiz = { ...currentBiz, ...updated };
+        syncStatus();
+        setAlert(alertEl, `${t('sponsorship.activated', 'Sponsorship activated! Payment ID')}: ${res.paymentId}`, 'success');
+      } finally {
+        syncStatus();
+      }
+    }
+
+    const auth = await requireAuth(['owner']);
+    loadingEl.hidden = true;
+
+    if (auth?.profile) {
+      renderOwnerNav();
+      document.addEventListener('languagechange', () => {
+        renderOwnerNav();
+        syncStatus();
+      });
+
+      const { data: biz, error } = await getOwnerBusiness(auth.user.id);
+      if (error) {
+        setAlert(alertEl, error.message || t('auth.errorGeneric'), 'error');
+      } else if (!biz) {
+        noShopEl.hidden = false;
+      } else {
+        currentBiz = biz;
+        contentEl.hidden = false;
+        syncStatus();
+        document.getElementById('buy-weekly').addEventListener('click', () => handlePurchase('weekly', 1000));
+        document.getElementById('buy-monthly').addEventListener('click', () => handlePurchase('monthly', 3000));
+      }
+    }
+  </script>
+</body>
+</html>

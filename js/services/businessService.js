@@ -156,3 +156,21 @@ export async function resubmitBusiness(businessId) {
 
   return { data, error };
 }
+
+export async function activateSponsorship({ businessId, plan, currentUntil }) {
+  const days = plan === 'monthly' ? 30 : 7;
+  const baseMs = Math.max(Date.now(), currentUntil ? new Date(currentUntil).getTime() : 0);
+  const sponsoredUntil = new Date(baseMs + days * 24 * 60 * 60 * 1000).toISOString();
+
+  const { data, error } = await supabase
+    .from('businesses')
+    .update({
+      sponsored_until: sponsoredUntil,
+      sponsorship_plan: plan === 'monthly' ? 'monthly' : 'weekly',
+    })
+    .eq('id', businessId)
+    .select()
+    .single();
+
+  return { data, error };
+}
