@@ -48,7 +48,7 @@ export function enquiry(shop) {
     window.open(`${whatsappLink(shop.whatsapp_number)}?text=${text}`, '_blank', 'noopener');
   };
 
-  const payBtn = el('button', t('visit.payRazorpay', 'Pay with Razorpay'), 'btn btn-primary');
+  const payBtn = el('button', t('visit.payRazorpay', 'Pay with UPI'), 'btn btn-primary');
   payBtn.type = 'button';
   payBtn.onclick = async () => {
     const { total, lines } = calcOrder();

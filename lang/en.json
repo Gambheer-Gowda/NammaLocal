@@ -429,7 +429,7 @@
     "onlyCustomer": "Only customer accounts can review.",
     "save": "Save review",
     "total": "Total",
-    "payRazorpay": "Pay with Razorpay",
+    "payRazorpay": "Pay with UPI",
     "paymentSuccess": "Payment successful! Reference ID",
     "upiRedirect": "You will be redirected to your UPI app."
   },
