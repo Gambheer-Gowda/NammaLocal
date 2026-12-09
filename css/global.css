@@ -1036,8 +1036,140 @@ dialog.app-dialog::backdrop {
   .site-header {
     display: none !important;
   }
+  .card::before,
+  .card::after,
+  .stat-card::before,
+  .stat-card::after,
+  [data-glow]::before,
+  [data-glow]::after {
+    display: none !important;
+  }
   body {
     background: #fff !important;
     color: #000 !important;
+  }
+}
+
+/* Spotlight GlowCard Effect (converted from spotlight-card.tsx for all cards) */
+.card,
+.stat-card,
+.cb-pane,
+.cb-tile,
+.cb-ocean,
+[data-glow] {
+  --base: 220;
+  --spread: 200;
+  --border-size: 2px;
+  --spotlight-size: 220px;
+  --bg-spot-opacity: 0.08;
+  --border-spot-opacity: 0.9;
+  --border-light-opacity: 0.65;
+  --hue: calc(var(--base) + (var(--xp, 0.5) * var(--spread)));
+  position: relative;
+  background-image: radial-gradient(
+    var(--spotlight-size) var(--spotlight-size) at
+    calc(var(--x, -999) * 1px)
+    calc(var(--y, -999) * 1px),
+    hsl(var(--hue) 100% 70% / var(--bg-spot-opacity)), transparent
+  );
+  background-attachment: fixed;
+}
+
+.cb-mint,
+[data-glow="green"] {
+  --base: 120;
+  --spread: 200;
+}
+
+.cb-lemon,
+[data-glow="orange"] {
+  --base: 30;
+  --spread: 200;
+}
+
+.cb-coral,
+[data-glow="red"] {
+  --base: 0;
+  --spread: 200;
+}
+
+[data-glow="purple"] {
+  --base: 280;
+  --spread: 300;
+}
+
+.card::before,
+.card::after,
+.stat-card::before,
+.stat-card::after,
+.cb-pane::before,
+.cb-pane::after,
+.cb-tile::before,
+.cb-tile::after,
+.cb-ocean::before,
+.cb-ocean::after,
+[data-glow]::before,
+[data-glow]::after {
+  pointer-events: none;
+  content: "";
+  position: absolute;
+  inset: calc(var(--border-size) * -1);
+  border: var(--border-size) solid transparent;
+  border-radius: inherit;
+  background-attachment: fixed;
+  background-size: calc(100% + (2 * var(--border-size))) calc(100% + (2 * var(--border-size)));
+  background-repeat: no-repeat;
+  background-position: 50% 50%;
+  -webkit-mask: linear-gradient(transparent, transparent), linear-gradient(white, white);
+  mask: linear-gradient(transparent, transparent), linear-gradient(white, white);
+  -webkit-mask-clip: padding-box, border-box;
+  mask-clip: padding-box, border-box;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.card::before,
+.stat-card::before,
+.cb-pane::before,
+.cb-tile::before,
+.cb-ocean::before,
+[data-glow]::before {
+  background-image: radial-gradient(
+    calc(var(--spotlight-size) * 0.75) calc(var(--spotlight-size) * 0.75) at
+    calc(var(--x, -999) * 1px)
+    calc(var(--y, -999) * 1px),
+    hsl(var(--hue) 100% 55% / var(--border-spot-opacity)), transparent 100%
+  );
+  filter: brightness(1.4);
+}
+
+.card::after,
+.stat-card::after,
+.cb-pane::after,
+.cb-tile::after,
+.cb-ocean::after,
+[data-glow]::after {
+  background-image: radial-gradient(
+    calc(var(--spotlight-size) * 0.45) calc(var(--spotlight-size) * 0.45) at
+    calc(var(--x, -999) * 1px)
+    calc(var(--y, -999) * 1px),
+    hsl(0 100% 100% / var(--border-light-opacity)), transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .card::before,
+  .card::after,
+  .stat-card::before,
+  .stat-card::after,
+  .cb-pane::before,
+  .cb-pane::after,
+  .cb-tile::before,
+  .cb-tile::after,
+  .cb-ocean::before,
+  .cb-ocean::after,
+  [data-glow]::before,
+  [data-glow]::after {
+    display: none;
   }
 }

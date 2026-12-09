@@ -50,7 +50,18 @@
     "registerSuccess": "Account created! Please check your email to confirm your account, or login now.",
     "errorGeneric": "Something went wrong. Please try again.",
     "errorInvalidCredentials": "Invalid email or password.",
-    "errorProfileMissing": "Signed in, but your profile could not be loaded."
+    "errorProfileMissing": "Signed in, but your profile could not be loaded.",
+    "forgot": "Forgot password?",
+    "resetTitle": "Reset password",
+    "sendLink": "Send reset link",
+    "linkSent": "If this email is registered, a reset link is on its way.",
+    "linkExpired": "This link has expired. Request a new one.",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "savePassword": "Save password",
+    "noMatch": "Passwords do not match.",
+    "passwordSaved": "Password saved. You can log in now.",
+    "backToLogin": "Back to login"
   },
   "dashboard": {
     "loading": "Checking your session...",

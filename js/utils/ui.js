@@ -135,10 +135,37 @@ function ensureAmbientMesh() {
   document.body.prepend(mesh);
 }
 
+let spotlightInit = false;
+
+function initSpotlightCards() {
+  if (spotlightInit) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  spotlightInit = true;
+  let rafId = 0;
+  let lastX = -999;
+  let lastY = -999;
+
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    if (rafId) return;
+    rafId = requestAnimationFrame(() => {
+      rafId = 0;
+      const rootStyle = document.documentElement.style;
+      rootStyle.setProperty('--x', lastX.toFixed(2));
+      rootStyle.setProperty('--xp', (lastX / Math.max(1, window.innerWidth)).toFixed(2));
+      rootStyle.setProperty('--y', lastY.toFixed(2));
+      rootStyle.setProperty('--yp', (lastY / Math.max(1, window.innerHeight)).toFixed(2));
+    });
+  }, { passive: true });
+}
+
 export async function initNavbar(activeKey = '') {
   await initI18n();
   applyTheme(getTheme());
   ensureAmbientMesh();
+  initSpotlightCards();
 
   const root = document.getElementById('navbar-root');
   if (!root) return null;
