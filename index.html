@@ -12,22 +12,64 @@
 
   <main class="page-main">
     <div class="container">
-      <section class="nl-board-hero" id="hero-board">
-        <span class="nl-hero-badge" data-i18n="app.shortName">NL</span>
-        <div class="nl-signboard-3d-wrap">
-          <h1 id="hero-signboard" class="nl-signboard-3d" data-i18n="home.title">NammaLocal</h1>
-        </div>
-        <p class="card-subtitle" data-i18n="home.subtitle">Connecting local businesses and customers in your neighbourhood.</p>
+      <section class="nl-dotgrid-hero" id="hero-board">
+        <div id="dotgrid-lines-h" class="nl-dotgrid-layer nl-dotgrid-lines-h" aria-hidden="true"></div>
+        <div id="dotgrid-lines-v" class="nl-dotgrid-layer nl-dotgrid-lines-v" aria-hidden="true"></div>
+        <div id="dotgrid-dots" class="nl-dotgrid-layer nl-dotgrid-dots" aria-hidden="true"></div>
+        <div class="nl-dotgrid-spotlight" aria-hidden="true"></div>
 
-        <div class="actions-row">
-          <a class="btn btn-accent" href="explore.html" data-i18n="home.exploreCta">Explore shops</a>
-          <span id="home-guest-actions" class="actions-row" style="margin-top: 0;" hidden>
-            <a class="btn btn-primary" href="login.html" data-i18n="home.loginCta">Login to your account</a>
-            <a class="btn btn-outline" href="register.html" data-i18n="home.registerCta">Create an account</a>
-          </span>
-          <span id="home-auth-actions" class="actions-row" style="margin-top: 0;" hidden>
-            <a id="home-dashboard-link" class="btn btn-primary" href="#" data-i18n="home.dashboardCta">Go to Dashboard</a>
-          </span>
+        <div class="nl-dotgrid-content">
+          <img src="assets/logo.jpg" alt="ನಮ್ಮ Local" class="nl-dotgrid-logo" width="76" height="76">
+          <h1 class="nl-dotgrid-headline">
+            <span data-i18n="home.title">ನಮ್ಮ Local</span>
+            <span class="nl-dotgrid-headline-faded" data-i18n="home.heroLine2">Neighbourhood Portal</span>
+          </h1>
+          <p class="nl-dotgrid-body" data-i18n="home.subtitle">Connecting local businesses and customers in your neighbourhood.</p>
+
+          <div class="actions-row nl-dotgrid-actions" style="justify-content: center;">
+            <a class="btn btn-accent" href="explore.html" data-i18n="home.exploreCta">Explore shops</a>
+            <span id="home-guest-actions" class="actions-row" style="margin-top: 0;" hidden>
+              <a class="btn btn-primary" href="login.html" data-i18n="home.loginCta">Login to your account</a>
+              <a class="btn btn-outline" href="register.html" data-i18n="home.registerCta">Create an account</a>
+            </span>
+            <span id="home-auth-actions" class="actions-row" style="margin-top: 0;" hidden>
+              <a id="home-dashboard-link" class="btn btn-primary" href="#" data-i18n="home.dashboardCta">Go to Dashboard</a>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section class="nl-stat-widget" aria-label="Portal activity metrics">
+        <div class="nl-stat-grid">
+          <article class="nl-stat-card" style="--stat-idx: 0;">
+            <span class="nl-stat-label" data-i18n="home.statShopsLabel">Active Local Shops</span>
+            <div class="nl-stat-value" data-stat-target="148" data-stat-suffix="+">0</div>
+            <div class="nl-stat-change-row">
+              <span class="nl-stat-change">&#8593; 18.4%</span>
+              <span class="nl-stat-period" data-i18n="home.statVsLastMonth">vs last month</span>
+            </div>
+            <div class="nl-stat-bars" data-bars="38,44,42,50,55,58,64,70,74,82,88,100"></div>
+          </article>
+
+          <article class="nl-stat-card" style="--stat-idx: 1;">
+            <span class="nl-stat-label" data-i18n="home.statVisitsLabel">Monthly Shop Visits</span>
+            <div class="nl-stat-value" data-stat-target="12400" data-stat-suffix="">0</div>
+            <div class="nl-stat-change-row">
+              <span class="nl-stat-change">&#8593; 24.2%</span>
+              <span class="nl-stat-period" data-i18n="home.statVs30Days">vs last 30 days</span>
+            </div>
+            <div class="nl-stat-bars" data-bars="30,36,45,42,52,60,66,72,78,84,90,100"></div>
+          </article>
+
+          <article class="nl-stat-card" style="--stat-idx: 2;">
+            <span class="nl-stat-label" data-i18n="home.statBillsLabel">Bills &amp; Enquiries</span>
+            <div class="nl-stat-value" data-stat-target="3890" data-stat-prefix="₹" data-stat-suffix="K">0</div>
+            <div class="nl-stat-change-row">
+              <span class="nl-stat-change">&#8593; 14.8%</span>
+              <span class="nl-stat-period" data-i18n="home.statThisQuarter">this quarter</span>
+            </div>
+            <div class="nl-stat-bars" data-bars="40,48,44,54,58,63,68,71,79,85,92,100"></div>
+          </article>
         </div>
       </section>
 
@@ -53,6 +95,70 @@
           <a class="btn btn-outline btn-sm" href="register.html" data-i18n="nav.register">Register</a>
         </article>
       </div>
+
+      <section class="nl-trust-section" aria-labelledby="trust-heading">
+        <p class="nl-trust-eyebrow" data-i18n="home.trustEyebrow">TRUST &amp; SECURITY</p>
+        <h2 id="trust-heading" class="nl-trust-heading" data-i18n="home.trustHeading">You're in safe hands.</h2>
+        <p class="nl-trust-subhead" data-i18n="home.trustSubhead">Trust starts with security. Highest standards of data protection, privacy compliance, and partner-grade reliability.</p>
+
+        <div class="nl-trust-grid">
+          <article class="nl-trust-card" style="--card-idx: 0;">
+            <div class="nl-trust-badge" aria-hidden="true">
+              <div class="nl-trust-disc">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+              </div>
+            </div>
+            <p class="nl-trust-card-sub" data-i18n="home.trust1Sub">INDEPENDENT SECURITY AUDIT</p>
+            <h3 class="nl-trust-card-title" data-i18n="home.trust1Title">VeriShield 27K</h3>
+            <p class="nl-trust-card-desc" data-i18n="home.trust1Desc">Annual certification against global VeriShield 27K standard.</p>
+            <a href="about.html" class="nl-trust-cta">
+              <span data-i18n="home.learnMore">Learn more</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+          </article>
+
+          <article class="nl-trust-card" style="--card-idx: 1;">
+            <div class="nl-trust-badge" aria-hidden="true">
+              <div class="nl-trust-disc">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                  <circle cx="12" cy="13" r="1.5" fill="currentColor"/>
+                </svg>
+              </div>
+            </div>
+            <p class="nl-trust-card-sub" data-i18n="home.trust2Sub">ENTERPRISE INTEGRATION TIER</p>
+            <h3 class="nl-trust-card-title" data-i18n="home.trust2Title">Cloudvault Partner</h3>
+            <p class="nl-trust-card-desc" data-i18n="home.trust2Desc">Top-tier partnership for native Cloudvault Mail/Calendar/Workspace integration.</p>
+            <a href="about.html" class="nl-trust-cta">
+              <span data-i18n="home.learnMore">Learn more</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+          </article>
+
+          <article class="nl-trust-card" style="--card-idx: 2;">
+            <div class="nl-trust-badge" aria-hidden="true">
+              <div class="nl-trust-disc">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1"/>
+                  <rect x="14" y="3" width="7" height="7" rx="1"/>
+                  <rect x="14" y="14" width="7" height="7" rx="1"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1"/>
+                </svg>
+              </div>
+            </div>
+            <p class="nl-trust-card-sub" data-i18n="home.trust3Sub">VERIFIED WORKSPACE DEPLOYMENT</p>
+            <h3 class="nl-trust-card-title" data-i18n="home.trust3Title">Workgrid Premier</h3>
+            <p class="nl-trust-card-desc" data-i18n="home.trust3Desc">Verified premier partner for Workgrid Mail/Workspace.</p>
+            <a href="about.html" class="nl-trust-cta">
+              <span data-i18n="home.learnMore">Learn more</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+          </article>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -72,26 +178,69 @@
       guestActions.hidden = false;
     }
 
-    // Interactive 3D signboard headline tilt (respects prefers-reduced-motion)
-    const heroBoard = document.getElementById('hero-board');
-    const signboard = document.getElementById('hero-signboard');
-    if (heroBoard && signboard && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const tilt = (clientX, clientY) => {
-        const rect = heroBoard.getBoundingClientRect();
-        const x = (clientX - rect.left) / Math.max(1, rect.width) - 0.5;
-        const y = (clientY - rect.top) / Math.max(1, rect.height) - 0.5;
-        signboard.style.transform = `rotateX(${(-y * 14).toFixed(2)}deg) rotateY(${(x * 18).toFixed(2)}deg) translateZ(10px)`;
-      };
-      const reset = () => { signboard.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0px)'; };
-      heroBoard.addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'touch') tilt(e.clientX, e.clientY);
-      }, { passive: true });
-      heroBoard.addEventListener('touchmove', (e) => {
-        if (e.touches[0]) tilt(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-      heroBoard.addEventListener('pointerleave', reset);
-      heroBoard.addEventListener('touchend', reset);
+    // Populate pure-CSS animated dot grid (32x12 dots, 13 horizontal lines, 33 vertical lines)
+    const dotsRoot = document.getElementById('dotgrid-dots');
+    const linesH = document.getElementById('dotgrid-lines-h');
+    const linesV = document.getElementById('dotgrid-lines-v');
+    if (dotsRoot && linesH && linesV) {
+      const hFrag = document.createDocumentFragment();
+      for (let i = 0; i < 13; i++) hFrag.appendChild(document.createElement('span'));
+      linesH.appendChild(hFrag);
+
+      const vFrag = document.createDocumentFragment();
+      for (let i = 0; i < 33; i++) vFrag.appendChild(document.createElement('span'));
+      linesV.appendChild(vFrag);
+
+      const dFrag = document.createDocumentFragment();
+      for (let row = 0; row < 12; row++) {
+        for (let col = 0; col < 32; col++) {
+          const dot = document.createElement('span');
+          dot.className = 'nl-dotgrid-dot';
+          const dur = (3 + ((row * 7 + col * 3) % 16) * 0.1).toFixed(2);
+          const delay = (((row + col) % 14) * 0.18).toFixed(2);
+          dot.style.setProperty('--dot-dur', `${dur}s`);
+          dot.style.setProperty('--dot-delay', `${delay}s`);
+          dFrag.appendChild(dot);
+        }
+      }
+      dotsRoot.appendChild(dFrag);
     }
+
+    // Dark dashboard stat widget: 12-bar mini charts + 1400ms cubic ease-out counters
+    document.querySelectorAll('.nl-stat-bars').forEach((container) => {
+      const heights = (container.dataset.bars || '').split(',').map((n) => Number(n.trim()) || 40);
+      heights.forEach((h, idx) => {
+        const bar = document.createElement('span');
+        bar.className = idx === heights.length - 1 ? 'nl-stat-bar nl-stat-bar-highlight' : 'nl-stat-bar';
+        bar.style.setProperty('--bar-h', `${h}%`);
+        bar.style.setProperty('--bar-idx', String(idx));
+        container.appendChild(bar);
+      });
+    });
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('.nl-stat-value[data-stat-target]').forEach((el, idx) => {
+      const target = Number(el.dataset.statTarget) || 0;
+      const prefix = el.dataset.statPrefix || '';
+      const suffix = el.dataset.statSuffix || '';
+      const fmt = (v) => `${prefix}${Math.round(v).toLocaleString('en-IN')}${suffix}`;
+      if (reducedMotion) {
+        el.textContent = fmt(target);
+        return;
+      }
+      setTimeout(() => {
+        const start = performance.now();
+        const dur = 1400;
+        const step = (now) => {
+          const p = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = fmt(target * eased);
+          if (p < 1) requestAnimationFrame(step);
+          else el.textContent = fmt(target);
+        };
+        requestAnimationFrame(step);
+      }, idx * 120);
+    });
   </script>
 </body>
 </html>

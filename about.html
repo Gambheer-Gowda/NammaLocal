@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-title="about.title">About | NammaLocal</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/global.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="nl-board-hero" style="padding: var(--space-6); margin-bottom: var(--space-5);">
+        <span class="nl-hero-badge" data-i18n="app.shortName">NL</span>
+        <h1 class="card-title" data-i18n="about.title">About NammaLocal</h1>
+        <p class="card-subtitle" style="margin-bottom: 0;" data-i18n="about.subtitle">Empowering neighbourhood shops with digital visibility, simple billing, and market insights.</p>
+      </section>
+
+      <div class="form-grid" style="margin-bottom: var(--space-5);">
+        <article class="card" data-reveal>
+          <span class="badge" data-i18n="about.missionBadge">Mission</span>
+          <h2 class="card-title" style="margin-top: var(--space-3);" data-i18n="about.missionTitle">Why we built this</h2>
+          <p class="card-subtitle" data-i18n="about.missionBody">Small local shops often rely on paper notebooks and disconnected apps. NammaLocal brings discovery, product catalogues, billing, udhaar tracking, and analytics into one accessible portal.</p>
+        </article>
+
+        <article class="card" data-reveal>
+          <span class="badge" data-i18n="about.communityBadge">Community</span>
+          <h2 class="card-title" style="margin-top: var(--space-3);" data-i18n="about.communityTitle">Built for local neighbourhoods</h2>
+          <p class="card-subtitle" data-i18n="about.communityBody">Developed as a Community Project by the Department of CSE, RNS Institute of Technology, supporting both English and Kannada.</p>
+        </article>
+      </div>
+
+      <div class="form-grid">
+        <article class="card nl-tile-primary" data-reveal>
+          <span class="badge" data-i18n="roles.customer">Customer</span>
+          <h2 class="card-title" style="margin-top: var(--space-3);" data-i18n="about.forCustomersTitle">For Customers</h2>
+          <p class="card-subtitle" data-i18n="about.forCustomersBody">Discover verified local shops, check live Open/Closed status, browse catalogues and offers, send enquiry lists on WhatsApp, and share reviews.</p>
+          <a class="btn btn-primary btn-sm" href="explore.html" data-i18n="home.exploreCta">Explore shops</a>
+        </article>
+
+        <article class="card nl-tile-secondary" data-reveal>
+          <span class="badge" data-i18n="roles.owner">Shop Owner</span>
+          <h2 class="card-title" style="margin-top: var(--space-3);" data-i18n="about.forOwnersTitle">For Shop Owners</h2>
+          <p class="card-subtitle" data-i18n="about.forOwnersBody">Manage your shop profile, products, offers, daily bills, udhaar ledger, expenses, QR code, and Gemini AI business insights.</p>
+          <a class="btn btn-outline btn-sm" href="register.html" data-i18n="home.registerCta">Create an account</a>
+        </article>
+
+        <article class="card nl-tile-accent" data-reveal>
+          <span class="badge" data-i18n="roles.admin">Admin</span>
+          <h2 class="card-title" style="margin-top: var(--space-3);" data-i18n="about.forAdminsTitle">Verified Listings</h2>
+          <p class="card-subtitle" data-i18n="about.forAdminsBody">Admins review every business application, manage categories, and moderate reviews to keep neighbourhood information accurate and trustworthy.</p>
+          <a class="btn btn-outline btn-sm" href="contact.html" data-i18n="nav.contact">Contact</a>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initNavbar } from './js/utils/ui.js';
+    await initNavbar('about');
+  </script>
+</body>
+</html>

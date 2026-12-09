@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-title="settings.title">Settings | NammaLocal</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+</head>
+<body data-page="settings">
+  <div id="navbar-root"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <div id="owner-nav" class="actions-row"></div>
+
+      <div class="section-header">
+        <div>
+          <h1 class="card-title" data-i18n="settings.title">Settings</h1>
+          <p class="card-subtitle" data-i18n="settings.subtitle">Manage your account details, preferences, and Gemini AI key.</p>
+        </div>
+      </div>
+
+      <div id="settings-loading" class="card loading-state" data-i18n="dashboard.loading">Checking your session...</div>
+      <div id="settings-alert" class="alert" role="status" aria-live="polite" hidden></div>
+
+      <section id="settings-content" class="form-grid" hidden>
+        <div class="card">
+          <h2 class="card-title" data-i18n="settings.profileTitle">Account Profile</h2>
+          <form id="profile-form">
+            <div class="field">
+              <label for="prof-name" data-i18n="auth.fullNameLabel">Full Name</label>
+              <input id="prof-name" type="text" required>
+            </div>
+            <div class="field">
+              <label for="prof-email" data-i18n="auth.emailLabel">Email Address</label>
+              <input id="prof-email" type="email" disabled>
+            </div>
+            <div class="field">
+              <label for="prof-phone" data-i18n="auth.phoneLabel">Phone Number</label>
+              <input id="prof-phone" type="tel">
+            </div>
+            <div class="actions-row">
+              <button id="save-profile-btn" type="submit" class="btn btn-primary btn-sm" data-i18n="settings.saveProfile">Save Profile</button>
+              <a href="../reset-password.html" class="btn btn-outline btn-sm" data-i18n="auth.resetTitle">Reset password</a>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { supabase as db } from '../js/config/supabase.js';
+    import { initNavbar, setAlert, setButtonLoading } from '../js/utils/ui.js';
+    import { t } from '../js/utils/i18n.js';
+    import { requireAuth } from '../js/auth/auth.js';
+
+    const PAGES = ['products', 'billing', 'sales', 'udhaar', 'expenses', 'day-summary', 'analytics', 'offers', 'qr', 'settings'];
+    await initNavbar('dashboard');
+
+    const navEl = document.getElementById('owner-nav');
+    const loadingEl = document.getElementById('settings-loading');
+    const alertEl = document.getElementById('settings-alert');
+    const contentEl = document.getElementById('settings-content');
+
+    function renderOwnerNav() {
+      navEl.textContent = '';
+      for (const p of ['dashboard', ...PAGES]) {
+        const a = document.createElement('a');
+        a.href = `${p}.html`;
+        a.className = `btn btn-sm ${p === 'settings' ? 'btn-primary' : 'btn-outline'}`;
+        a.setAttribute('data-i18n', `shop.${p}`);
+        a.textContent = t(`shop.${p}`, p);
+        navEl.appendChild(a);
+      }
+    }
+
+    const auth = await requireAuth(['owner']);
+    loadingEl.hidden = true;
+
+    if (auth?.profile) {
+      renderOwnerNav();
+      document.addEventListener('languagechange', renderOwnerNav);
+
+      document.getElementById('prof-name').value = auth.profile.full_name || '';
+      document.getElementById('prof-email').value = auth.profile.email || auth.user?.email || '';
+      document.getElementById('prof-phone').value = auth.profile.phone || '';
+
+      contentEl.hidden = false;
+
+      document.getElementById('profile-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('save-profile-btn');
+        setButtonLoading(btn, true, t('settings.saving', 'Saving...'), t('settings.saveProfile', 'Save Profile'));
+        setAlert(alertEl, '');
+
+        const { error } = await db
+          .from('profiles')
+          .update({
+            full_name: document.getElementById('prof-name').value.trim(),
+            phone: document.getElementById('prof-phone').value.trim() || null,
+          })
+          .eq('id', auth.user.id);
+
+        setButtonLoading(btn, false, t('settings.saving', 'Saving...'), t('settings.saveProfile', 'Save Profile'));
+        if (error) {
+          setAlert(alertEl, error.message || t('auth.errorGeneric'), 'error');
+        } else {
+          setAlert(alertEl, t('settings.profileSaved', 'Profile updated successfully.'), 'success');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

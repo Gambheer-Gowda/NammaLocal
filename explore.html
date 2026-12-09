@@ -15,6 +15,20 @@
       <p class="card-subtitle" style="margin-bottom: 0;" data-i18n="home.subtitle">Connecting local businesses and customers in your neighbourhood.</p>
     </div>
     <div class="card" style="margin-bottom: var(--space-4);">
+      <div class="section-header" style="margin-bottom: var(--space-2);">
+        <div>
+          <h2 class="card-title" data-i18n="ai.exploreTitle">AI Shop Recommendations</h2>
+          <p class="card-subtitle" style="margin-bottom: 0;" data-i18n="ai.exploreSubtitle">Describe what you need and get smart local shop suggestions powered by Gemini.</p>
+        </div>
+      </div>
+      <form id="ai-form" class="actions-row" style="margin-top: var(--space-3);">
+        <input id="ai-query" type="text" style="flex: 1; min-width: 200px;" data-i18n-placeholder="ai.explorePlaceholder" placeholder="e.g. fresh bakery snacks or mobile repair nearby">
+        <button id="ai-submit" type="submit" class="btn btn-primary btn-sm" data-i18n="ai.askBtn">Recommend</button>
+      </form>
+      <p id="ai-status" class="card-subtitle" style="margin-top: var(--space-2); margin-bottom: 0;" hidden></p>
+      <div id="ai-results" class="form-grid" style="margin-top: var(--space-3);" hidden></div>
+    </div>
+    <div class="card" style="margin-bottom: var(--space-4);">
       <div class="form-grid">
         <div class="field"><label for="q" data-i18n="explore.search">Shop or product</label><input type="search" id="q"></div>
         <div class="field"><label for="cat" data-i18n="explore.category">Category</label><select id="cat"></select></div>
@@ -26,9 +40,10 @@
   </div></main>
   <script type="module">
     import { initNavbar, initScrollReveal } from './js/utils/ui.js';
-    import { t } from './js/utils/i18n.js';
+    import { t, getLang } from './js/utils/i18n.js';
     import { getShops, getShop, el, summary, whatsappLink } from './js/services/discoverService.js';
-    await initNavbar('home');
+    import { recommendShops } from './js/services/aiService.js';
+    await initNavbar('explore');
     const $ = (id) => document.getElementById(id);
     const { data, error } = await getShops();
     const shops = data || [];
@@ -66,6 +81,53 @@
     ['q', 'cat', 'loc'].forEach((id) => $(id).addEventListener('input', render));
     document.addEventListener('languagechange', render);
     render();
+
+    $('ai-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const query = $('ai-query').value.trim();
+      if (!query) return;
+      const btn = $('ai-submit');
+      const statusEl = $('ai-status');
+      const resultsEl = $('ai-results');
+      btn.disabled = true;
+      statusEl.hidden = false;
+      statusEl.textContent = t('ai.thinking', 'Finding best matches...');
+      resultsEl.hidden = true;
+      resultsEl.textContent = '';
+
+      try {
+        const { recommendations, source } = await recommendShops({
+          query,
+          shops,
+          lang: getLang(),
+        });
+        if (!recommendations.length) {
+          statusEl.textContent = t('ai.noMatches', 'No matching shops found for that request.');
+          return;
+        }
+        statusEl.textContent = source === 'gemini'
+          ? t('ai.poweredByGemini', 'Recommended by Gemini AI')
+          : t('ai.localMatchNote', 'Smart local match (add a Gemini API key for AI-powered reasoning)');
+        const byId = new Map(shops.map((s) => [s.id, s]));
+        resultsEl.replaceChildren(...recommendations.map((rec) => {
+          const s = byId.get(rec.id);
+          if (!s) return null;
+          const card = el('article', null, 'card nl-tile-secondary');
+          const link = el('a', t('explore.view'), 'btn btn-primary btn-sm');
+          link.href = `business.html?id=${s.id}`;
+          card.append(
+            el('h3', s.name),
+            el('p', [s.categories?.name, s.locality].filter(Boolean).join(', ')),
+            el('p', rec.reason || ''),
+            link,
+          );
+          return card;
+        }).filter(Boolean));
+        resultsEl.hidden = false;
+      } finally {
+        btn.disabled = false;
+      }
+    });
   </script>
 </body>
 </html>

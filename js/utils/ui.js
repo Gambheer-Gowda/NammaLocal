@@ -1,5 +1,6 @@
-import { t, initI18n, toggleLanguage } from './i18n.js';
+import { t, initI18n, toggleLanguage, getLang } from './i18n.js';
 import { getCurrentAuth, logoutUser, getDashboardPath, resolvePage } from '../auth/auth.js';
+import { askWebsiteAssistant } from '../services/aiService.js';
 
 if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
   import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js').catch(() => {});
@@ -108,7 +109,7 @@ export function getTheme() {
   } catch {
     // Ignore storage access errors
   }
-  return 'light';
+  return 'dark';
 }
 
 export function applyTheme(theme) {
@@ -190,11 +191,14 @@ export async function initNavbar(activeKey = '') {
     const logoMark = document.createElement('span');
     logoMark.className = 'site-logo-mark';
     logoMark.setAttribute('aria-hidden', 'true');
-    logoMark.textContent = t('app.shortName', 'LBP');
+    const logoImg = document.createElement('img');
+    logoImg.src = resolvePage('assets/logo.jpg');
+    logoImg.alt = '';
+    logoMark.appendChild(logoImg);
 
     const logoText = document.createElement('span');
     logoText.setAttribute('data-i18n', 'app.name');
-    logoText.textContent = t('app.name', 'Local Business Portal');
+    logoText.textContent = t('app.name', 'ನಮ್ಮ Local');
 
     logo.append(logoMark, logoText);
 
@@ -251,6 +255,9 @@ export async function initNavbar(activeKey = '') {
     menu.setAttribute('popover', 'auto');
 
     menu.appendChild(createNavLink(resolvePage('index.html'), 'nav.home', activeKey === 'home'));
+    menu.appendChild(createNavLink(resolvePage('explore.html'), 'nav.explore', activeKey === 'explore'));
+    menu.appendChild(createNavLink(resolvePage('about.html'), 'nav.about', activeKey === 'about'));
+    menu.appendChild(createNavLink(resolvePage('contact.html'), 'nav.contact', activeKey === 'contact'));
 
     if (auth.session && auth.profile) {
       const dashHref = resolvePage(getDashboardPath(auth.profile.role));
@@ -290,5 +297,137 @@ export async function initNavbar(activeKey = '') {
   };
 
   render();
+  initAssistantWidget(auth);
   return auth;
+}
+
+function initAssistantWidget(auth) {
+  if (!document.body || document.getElementById('nl-ai-widget')) return;
+
+  const wrap = document.createElement('div');
+  wrap.id = 'nl-ai-widget';
+  wrap.className = 'nl-ai-widget';
+
+  const panel = document.createElement('section');
+  panel.id = 'nl-ai-panel';
+  panel.className = 'nl-ai-panel';
+  panel.setAttribute('aria-label', t('aiAssistant.title', 'NammaLocal AI Guide'));
+  panel.hidden = true;
+
+  const head = document.createElement('div');
+  head.className = 'nl-ai-head';
+  const title = document.createElement('strong');
+  title.setAttribute('data-i18n', 'aiAssistant.title');
+  title.textContent = t('aiAssistant.title', 'NammaLocal AI Guide');
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'nl-ai-close';
+  closeBtn.setAttribute('aria-label', t('aiAssistant.close', 'Close'));
+  closeBtn.textContent = '×';
+  head.append(title, closeBtn);
+
+  const messagesEl = document.createElement('div');
+  messagesEl.className = 'nl-ai-messages';
+  messagesEl.setAttribute('role', 'log');
+  messagesEl.setAttribute('aria-live', 'polite');
+
+  const history = [];
+  const addMessage = (role, text) => {
+    const msg = document.createElement('div');
+    msg.className = `nl-ai-msg ${role === 'user' ? 'nl-ai-msg-user' : 'nl-ai-msg-bot'}`;
+    msg.textContent = text;
+    messagesEl.appendChild(msg);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return msg;
+  };
+
+  addMessage('bot', t('aiAssistant.greeting', 'Hi! Ask me how any feature on NammaLocal works — billing, udhaar, shop registration, QR codes, or enquiries.'));
+
+  const chipsEl = document.createElement('div');
+  chipsEl.className = 'nl-ai-chips';
+  const chipKeys = [
+    ['aiAssistant.chipRegister', 'How do I register a shop?'],
+    ['aiAssistant.chipBilling', 'How do billing & udhaar work?'],
+    ['aiAssistant.chipEnquiry', 'How to send a WhatsApp enquiry?'],
+  ];
+
+  const form = document.createElement('form');
+  form.className = 'nl-ai-form';
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'nl-ai-input';
+  input.setAttribute('data-i18n-placeholder', 'aiAssistant.placeholder');
+  input.placeholder = t('aiAssistant.placeholder', 'Ask about any website feature...');
+  const sendBtn = document.createElement('button');
+  sendBtn.type = 'submit';
+  sendBtn.className = 'btn btn-primary btn-sm';
+  sendBtn.setAttribute('data-i18n', 'aiAssistant.send');
+  sendBtn.textContent = t('aiAssistant.send', 'Ask');
+  form.append(input, sendBtn);
+
+  const submitQuestion = async (q) => {
+    const clean = q.trim();
+    if (!clean) return;
+    addMessage('user', clean);
+    input.value = '';
+    input.disabled = true;
+    sendBtn.disabled = true;
+    const typingEl = addMessage('bot', t('ai.thinking', 'Thinking...'));
+
+    try {
+      const { answer } = await askWebsiteAssistant({
+        question: clean,
+        history,
+        page: window.location.pathname,
+        role: auth?.profile?.role || 'visitor',
+        lang: getLang(),
+      });
+      const reply = answer || t('auth.errorGeneric', 'Something went wrong. Please try again.');
+      typingEl.textContent = reply;
+      history.push({ role: 'user', text: clean }, { role: 'bot', text: reply });
+    } finally {
+      input.disabled = false;
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  };
+
+  for (const [key, fallback] of chipKeys) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'nl-ai-chip';
+    chip.setAttribute('data-i18n', key);
+    chip.textContent = t(key, fallback);
+    chip.addEventListener('click', () => submitQuestion(chip.textContent));
+    chipsEl.appendChild(chip);
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    submitQuestion(input.value);
+  });
+
+  panel.append(head, messagesEl, chipsEl, form);
+
+  const fab = document.createElement('button');
+  fab.type = 'button';
+  fab.id = 'nl-ai-fab';
+  fab.className = 'nl-ai-fab';
+  fab.setAttribute('aria-expanded', 'false');
+  fab.setAttribute('aria-controls', 'nl-ai-panel');
+  fab.setAttribute('data-i18n', 'aiAssistant.button');
+  fab.textContent = t('aiAssistant.button', 'AI Help');
+
+  const toggle = (open) => {
+    const next = typeof open === 'boolean' ? open : panel.hidden;
+    panel.hidden = !next;
+    fab.setAttribute('aria-expanded', String(next));
+    if (next) input.focus();
+  };
+
+  fab.addEventListener('click', () => toggle());
+  closeBtn.addEventListener('click', () => toggle(false));
+
+  wrap.append(panel, fab);
+  document.body.appendChild(wrap);
 }

@@ -3,79 +3,113 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title data-i18n-title="auth.loginTitle">Login | Local Business Portal</title>
+  <title data-i18n-title="auth.loginTitle">Login | NammaLocal</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/global.css">
 </head>
-<body>
+<body class="nl-signin-body">
   <div id="navbar-root"></div>
 
-  <main class="page-main">
-    <div class="container">
-      <div class="nl-auth-split">
-        <aside class="nl-board-hero" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: center;">
-          <span class="nl-hero-badge" data-i18n="app.name">NammaLocal</span>
-          <h2 class="card-title" style="font-size: var(--text-3xl);" data-i18n="home.title">NammaLocal</h2>
-          <p class="card-subtitle" data-i18n="home.subtitle">Connecting local businesses and customers in your neighbourhood.</p>
-          <div class="actions-row">
-            <a class="btn btn-accent btn-sm" href="explore.html" data-i18n="home.exploreCta">Explore shops</a>
+  <main class="nl-signin-main">
+    <div class="nl-signin-shell">
+      <aside class="nl-signin-left" aria-label="NammaLocal highlights">
+        <div class="nl-signin-blob nl-signin-blob-1" aria-hidden="true"></div>
+        <div class="nl-signin-blob nl-signin-blob-2" aria-hidden="true"></div>
+        <div class="nl-signin-blob nl-signin-blob-3" aria-hidden="true"></div>
+
+        <a href="index.html" class="nl-signin-brand nl-signin-stagger" style="--stagger: 0;">
+          <img src="assets/logo.jpg" alt="" width="36" height="36" style="border-radius: 9999px; object-fit: cover;">
+          <span data-i18n="app.name">NammaLocal</span>
+        </a>
+
+        <div class="nl-signin-left-center">
+          <h2 class="nl-signin-tagline nl-signin-stagger" style="--stagger: 1;" data-i18n="home.subtitle">Connecting local businesses and customers in your neighbourhood.</h2>
+
+          <figure class="nl-signin-testimonial nl-signin-stagger" style="--stagger: 2;">
+            <blockquote>“NammaLocal helped us move our daily billing, udhaar ledger, and neighbourhood offers into one simple place.”</blockquote>
+            <figcaption>
+              <span class="nl-signin-avatar" aria-hidden="true">RK</span>
+              <div>
+                <strong>Ramesh Kulkarni</strong>
+                <span>Sri Ganesh Kirana, Kengeri</span>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="nl-signin-left-foot nl-signin-stagger" style="--stagger: 3;">
+          <a class="nl-signin-explore-link" href="explore.html" data-i18n="home.exploreCta">Explore shops</a>
+        </div>
+      </aside>
+
+      <section class="nl-signin-right" aria-labelledby="login-heading">
+        <div class="nl-signin-form-wrap">
+          <div class="nl-signin-stagger" style="--stagger: 0;">
+            <h1 id="login-heading" class="nl-signin-title" data-i18n="auth.loginTitle">Login</h1>
+            <p class="nl-signin-subtitle" data-i18n="auth.loginSubtitle">Sign in with your email and password.</p>
           </div>
-        </aside>
 
-        <section class="card auth-card">
-        <h1 class="card-title" data-i18n="auth.loginTitle">Login</h1>
-        <p class="card-subtitle" data-i18n="auth.loginSubtitle">Sign in with your email and password.</p>
+          <div id="login-alert" class="alert" role="status" aria-live="polite" hidden></div>
 
-        <div id="login-alert" class="alert" role="status" aria-live="polite" hidden></div>
-
-        <form id="login-form" method="post" novalidate>
-          <div class="field">
-            <label for="email" data-i18n="auth.emailLabel">Email Address</label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              autocomplete="email"
-              autocorrect="off"
-              autocapitalize="none"
-              spellcheck="false"
-              enterkeyhint="next"
-              required
-            >
-          </div>
-
-          <div class="field">
-            <label for="password" data-i18n="auth.passwordLabel">Password</label>
-            <div class="password-wrapper">
+          <form id="login-form" class="nl-signin-form" method="post" novalidate>
+            <div class="nl-signin-field nl-signin-stagger" style="--stagger: 1;">
+              <label for="email" data-i18n="auth.emailLabel">Email Address</label>
               <input
-                type="password"
-                id="password"
-                name="password"
-                autocomplete="current-password"
-                enterkeyhint="done"
-                minlength="6"
+                type="email"
+                id="email"
+                name="email"
+                autocomplete="email"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                enterkeyhint="next"
+                placeholder="you@example.com"
                 required
               >
-              <button
-                type="button"
-                class="password-toggle"
-                aria-controls="password"
-                aria-pressed="false"
-              >Show</button>
             </div>
-          </div>
 
-          <p><a href="reset-password.html" data-i18n="auth.forgot">Forgot password?</a></p>
+            <div class="nl-signin-field nl-signin-stagger" style="--stagger: 2;">
+              <label for="password" data-i18n="auth.passwordLabel">Password</label>
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  autocomplete="current-password"
+                  enterkeyhint="done"
+                  minlength="6"
+                  placeholder="••••••••"
+                  required
+                >
+                <button
+                  type="button"
+                  class="password-toggle nl-signin-pw-toggle"
+                  aria-controls="password"
+                  aria-pressed="false"
+                >Show</button>
+              </div>
+            </div>
 
-          <button id="login-submit" type="submit" class="btn btn-primary btn-block" data-i18n="auth.loginSubmit">Login</button>
-        </form>
+            <div class="nl-signin-meta nl-signin-stagger" style="--stagger: 3;">
+              <label class="nl-signin-remember">
+                <input type="checkbox" id="remember-me" name="remember">
+                <span>Remember me</span>
+              </label>
+              <a href="reset-password.html" class="nl-signin-forgot" data-i18n="auth.forgot">Forgot password?</a>
+            </div>
 
-        <p class="form-footer">
-          <span data-i18n="auth.noAccount">Don't have an account?</span>
-          <a href="register.html" data-i18n="auth.registerLink">Register here</a>
-        </p>
+            <div class="nl-signin-stagger" style="--stagger: 4;">
+              <button id="login-submit" type="submit" class="nl-signin-submit" data-i18n="auth.loginSubmit">Login</button>
+            </div>
+          </form>
+
+          <p class="nl-signin-bottom nl-signin-stagger" style="--stagger: 5;">
+            <span data-i18n="auth.noAccount">Don't have an account?</span>
+            <a href="register.html" data-i18n="auth.registerLink">Register here</a>
+          </p>
+        </div>
       </section>
-      </div>
     </div>
   </main>
 
@@ -91,6 +125,17 @@
     const form = document.getElementById('login-form');
     const alertEl = document.getElementById('login-alert');
     const submitBtn = document.getElementById('login-submit');
+    const rememberEl = document.getElementById('remember-me');
+
+    try {
+      const savedEmail = localStorage.getItem('nl_remember_email');
+      if (savedEmail) {
+        form.email.value = savedEmail;
+        rememberEl.checked = true;
+      }
+    } catch {
+      // Ignore storage errors
+    }
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -104,6 +149,16 @@
 
       const email = form.email.value.trim();
       const password = form.password.value;
+
+      try {
+        if (rememberEl.checked) {
+          localStorage.setItem('nl_remember_email', email);
+        } else {
+          localStorage.removeItem('nl_remember_email');
+        }
+      } catch {
+        // Ignore storage errors
+      }
 
       setButtonLoading(submitBtn, true, t('auth.loggingIn', 'Signing in...'), t('auth.loginSubmit', 'Login'));
 

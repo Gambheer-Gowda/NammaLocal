@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-title="contact.title">Contact | NammaLocal</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/global.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="nl-board-hero" style="padding: var(--space-6); margin-bottom: var(--space-5);">
+        <h1 class="card-title" data-i18n="contact.title">Contact Us</h1>
+        <p class="card-subtitle" style="margin-bottom: 0;" data-i18n="contact.subtitle">Questions about listing your shop, reporting an issue, or partnering with NammaLocal?</p>
+      </section>
+
+      <div class="form-grid">
+        <div class="card">
+          <h2 class="card-title" data-i18n="contact.formTitle">Send a message</h2>
+          <div id="contact-alert" class="alert" role="status" aria-live="polite" hidden></div>
+          <form id="contact-form">
+            <div class="field">
+              <label for="contact-name" data-i18n="auth.fullNameLabel">Full Name</label>
+              <input id="contact-name" type="text" required>
+            </div>
+            <div class="field">
+              <label for="contact-email" data-i18n="auth.emailLabel">Email Address</label>
+              <input id="contact-email" type="email" required>
+            </div>
+            <div class="field">
+              <label for="contact-topic" data-i18n="contact.topicLabel">Topic</label>
+              <select id="contact-topic">
+                <option value="listing" data-i18n="contact.topicListing">Business Listing & Approval</option>
+                <option value="support" data-i18n="contact.topicSupport">Technical Support</option>
+                <option value="feedback" data-i18n="contact.topicFeedback">Feedback & Suggestions</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="contact-message" data-i18n="contact.messageLabel">Message</label>
+              <textarea id="contact-message" rows="4" required></textarea>
+            </div>
+            <div class="actions-row">
+              <button type="submit" class="btn btn-primary" data-i18n="contact.sendBtn">Send Message</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" data-i18n="contact.infoTitle">Support Details</h2>
+          <div class="detail-grid" style="margin-top: var(--space-4);">
+            <div class="detail-item">
+              <span class="detail-label" data-i18n="contact.orgLabel">Project Team</span>
+              <span class="detail-value" data-i18n="contact.orgValue">Wolves Of WinterCode</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label" data-i18n="contact.hoursLabel">Support Hours</span>
+              <span class="detail-value" data-i18n="contact.hoursValue">Mon – Sat, 9:00 AM – 6:00 PM IST</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label" data-i18n="contact.emailSupportLabel">Email</span>
+              <span class="detail-value">gambheergowdart@gmail.com</span>
+            </div>
+          </div>
+          <div class="actions-row" style="margin-top: var(--space-5);">
+            <a class="btn btn-outline btn-sm" href="explore.html" data-i18n="home.exploreCta">Explore shops</a>
+            <a class="btn btn-outline btn-sm" href="about.html" data-i18n="nav.about">About</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initNavbar, setAlert } from './js/utils/ui.js';
+    import { t } from './js/utils/i18n.js';
+
+    const auth = await initNavbar('contact');
+    const form = document.getElementById('contact-form');
+    const alertEl = document.getElementById('contact-alert');
+
+    if (auth?.profile) {
+      document.getElementById('contact-name').value = auth.profile.full_name || '';
+      document.getElementById('contact-email').value = auth.profile.email || '';
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('contact-name').value.trim();
+      const email = document.getElementById('contact-email').value.trim();
+      const topic = document.getElementById('contact-topic').value;
+      const message = document.getElementById('contact-message').value.trim();
+      const submitBtn = form.querySelector('button[type="submit"]');
+
+      if (!name || !email || !message) {
+        setAlert(alertEl, t('contact.errorMissing', 'Please fill in all required fields.'), 'error');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      setAlert(alertEl, '');
+
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, topic, message }),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || 'Failed to send message');
+        }
+        setAlert(alertEl, t('contact.sentSuccess', 'Thank you! Your message has been sent to gambheergowdart@gmail.com.'), 'success');
+        document.getElementById('contact-message').value = '';
+      } catch (err) {
+        const subject = encodeURIComponent(`[NammaLocal Contact] ${topic} - ${name}`);
+        const body = encodeURIComponent(`From: ${name} (${email})\nTopic: ${topic}\n\n${message}`);
+        window.location.href = `mailto:gambheergowdart@gmail.com?subject=${subject}&body=${body}`;
+        setAlert(alertEl, 'Opening your email app to send directly to gambheergowdart@gmail.com.', 'success');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

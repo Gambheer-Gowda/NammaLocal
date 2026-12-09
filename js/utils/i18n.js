@@ -57,6 +57,15 @@ export function applyTranslations(root = document) {
     }
   }
 
+  const placeholders = root.querySelectorAll('[data-i18n-placeholder]');
+  for (const el of placeholders) {
+    const key = el.getAttribute('data-i18n-placeholder');
+    const translated = t(key, '');
+    if (translated) {
+      el.setAttribute('placeholder', translated);
+    }
+  }
+
   const titleEl = document.querySelector('title[data-i18n-title]');
   if (titleEl) {
     const titleKey = titleEl.getAttribute('data-i18n-title');

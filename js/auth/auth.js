@@ -18,6 +18,45 @@ export function getDashboardPath(role) {
   }
 }
 
+async function fetchOrRecoverProfile(user) {
+  if (!user) return { profile: null, error: null };
+
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('id, full_name, email, phone, role')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (profile) {
+    return { profile, error: null };
+  }
+
+  const meta = user.user_metadata || {};
+  const safeRole = meta.role === 'owner' ? 'owner' : 'customer';
+  const fallbackProfile = {
+    id: user.id,
+    full_name: meta.full_name || user.email?.split('@')[0] || 'User',
+    email: user.email || '',
+    phone: meta.phone || null,
+    role: safeRole,
+  };
+
+  const { data: created, error: insertError } = await supabase
+    .from('profiles')
+    .upsert(fallbackProfile, { onConflict: 'id' })
+    .select('id, full_name, email, phone, role')
+    .maybeSingle();
+
+  if (created) {
+    return { profile: created, error: null };
+  }
+
+  return {
+    profile: fallbackProfile,
+    error: insertError || profileError || null,
+  };
+}
+
 export async function getCurrentAuth() {
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
   if (sessionError || !sessionData?.session) {
@@ -25,17 +64,13 @@ export async function getCurrentAuth() {
   }
 
   const user = sessionData.session.user;
-  const { data: profile, error: profileError } = await supabase
-    .from('profiles')
-    .select('id, full_name, email, phone, role')
-    .eq('id', user.id)
-    .single();
+  const { profile, error: profileError } = await fetchOrRecoverProfile(user);
 
   return {
     session: sessionData.session,
     user,
-    profile: profile || null,
-    error: profileError || null,
+    profile,
+    error: profileError,
   };
 }
 
@@ -77,16 +112,12 @@ export async function loginUser({ email, password }) {
     return { user: null, profile: null, error };
   }
 
-  const { data: profile, error: profileError } = await supabase
-    .from('profiles')
-    .select('id, full_name, email, phone, role')
-    .eq('id', data.user.id)
-    .single();
+  const { profile } = await fetchOrRecoverProfile(data.user);
 
   return {
     user: data.user,
-    profile: profile || null,
-    error: profileError || null,
+    profile,
+    error: null,
   };
 }
 

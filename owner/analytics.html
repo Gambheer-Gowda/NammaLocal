@@ -100,6 +100,20 @@
             <div id="recent-bills-list" class="cards-stack"></div>
           </div>
         </div>
+
+        <div class="card" style="margin-top: var(--space-4);">
+          <div class="section-header" style="margin-bottom: var(--space-2);">
+            <div>
+              <h2 class="card-title" data-i18n="ai.ownerTitle">AI Business Insights (Gemini)</h2>
+              <p class="card-subtitle" style="margin-bottom: 0;" data-i18n="ai.ownerSubtitle">Get tailored promotion, udhaar collection, and cost tips from your analytics.</p>
+            </div>
+            <div class="actions-row" style="margin-top: 0;">
+              <button id="ai-insights-btn" type="button" class="btn btn-primary btn-sm" data-i18n="ai.generateInsights">Generate Insights</button>
+            </div>
+          </div>
+          <p id="ai-insights-status" class="card-subtitle" style="margin-top: var(--space-2);" hidden></p>
+          <ul id="ai-insights-list" style="margin-top: var(--space-2); padding-left: 1.25rem;" hidden></ul>
+        </div>
       </section>
     </div>
   </main>
@@ -107,11 +121,12 @@
   <script type="module">
     import { supabase as db } from '../js/config/supabase.js';
     import { initNavbar, setAlert } from '../js/utils/ui.js';
-    import { t } from '../js/utils/i18n.js';
+    import { t, getLang } from '../js/utils/i18n.js';
     import { requireAuth } from '../js/auth/auth.js';
     import { getOwnerBusiness } from '../js/services/businessService.js';
+    import { generateOwnerInsights } from '../js/services/aiService.js';
 
-    const PAGES = ['products', 'billing', 'sales', 'udhaar', 'expenses', 'day-summary', 'analytics', 'offers', 'qr'];
+    const PAGES = ['products', 'billing', 'sales', 'udhaar', 'expenses', 'day-summary', 'analytics', 'offers', 'qr', 'settings'];
     const money = (n) => `₹${Number(n || 0).toFixed(2)}`;
     const istDate = (d = new Date()) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
@@ -264,6 +279,61 @@
       renderExpenseSplitChart(expenses);
       renderTopProducts(bills);
       renderRecentBills(bills);
+
+      const aiBtn = document.getElementById('ai-insights-btn');
+      if (aiBtn) {
+        aiBtn.onclick = async () => {
+          const statusEl = document.getElementById('ai-insights-status');
+          const listEl = document.getElementById('ai-insights-list');
+          aiBtn.disabled = true;
+          statusEl.hidden = false;
+          statusEl.textContent = t('ai.thinking', 'Analyzing your shop data...');
+          listEl.hidden = true;
+          listEl.textContent = '';
+
+          const byProduct = new Map();
+          for (const b of bills) {
+            for (const item of b.bill_items || []) {
+              const cur = byProduct.get(item.item_name) || { name: item.item_name, qty: 0, revenue: 0 };
+              cur.qty += Number(item.quantity);
+              cur.revenue += Number(item.line_total);
+              byProduct.set(item.item_name, cur);
+            }
+          }
+          const topProducts = Array.from(byProduct.values()).sort((a, b) => b.qty - a.qty).slice(0, 5);
+
+          const byExp = new Map();
+          for (const x of expenses) {
+            const cat = x.category || 'other';
+            byExp.set(cat, (byExp.get(cat) || 0) + Number(x.amount));
+          }
+          const expensesByCategory = Array.from(byExp.entries())
+            .map(([category, total]) => ({ category, total }))
+            .sort((a, b) => b.total - a.total);
+
+          try {
+            const { insights, source } = await generateOwnerInsights({
+              shop,
+              kpis: { totalSales, moneyReceived, totalExpenses, profit, billCount: bills.length, averageBill },
+              topProducts,
+              expensesByCategory,
+              lang: getLang(),
+            });
+            statusEl.textContent = source === 'gemini'
+              ? t('ai.poweredByGemini', 'Powered by Gemini AI')
+              : t('ai.localInsightNote', 'Smart local insights (add a Gemini API key in Settings for AI-powered advice)');
+            for (const tip of insights) {
+              const li = document.createElement('li');
+              li.textContent = tip;
+              li.style.marginBottom = '0.5rem';
+              listEl.appendChild(li);
+            }
+            listEl.hidden = false;
+          } finally {
+            aiBtn.disabled = false;
+          }
+        };
+      }
     }
 
     function renderSalesExpenseChart(bills, expenses) {

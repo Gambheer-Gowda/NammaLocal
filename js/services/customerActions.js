@@ -1,11 +1,18 @@
 import { supabase } from '../config/supabase.js';
 import { t } from '../utils/i18n.js';
+import { setAlert } from '../utils/ui.js';
 import { el, whatsappLink } from './discoverService.js';
+import { openRazorpayCheckout } from './paymentService.js';
 
 export function enquiry(shop) {
   const box = el('div');
   const items = shop.products.filter((p) => p.is_active && p.availability === 'available');
   if (!items.length) return box;
+  const totalEl = el('p', `${t('visit.total', 'Total')}: ₹0.00`, 'detail-value');
+  totalEl.style.marginBottom = '0.75rem';
+  const alertEl = el('div', '', 'alert');
+  alertEl.hidden = true;
+
   const inputs = items.map((p) => {
     const wrap = el('div', null, 'field');
     const label = el('label', `${p.name} (₹${p.price}) `);
@@ -17,16 +24,59 @@ export function enquiry(shop) {
     box.append(wrap);
     return { p, input };
   });
-  const send = el('button', t('visit.send'), 'btn btn-primary');
+
+  const calcOrder = () => {
+    const picked = inputs.filter((x) => Number(x.input.value) > 0);
+    const total = picked.reduce((sum, x) => sum + Number(x.p.price) * Number(x.input.value), 0);
+    const lines = picked.map((x) => `${x.p.name} x ${x.input.value}`);
+    return { picked, total, lines };
+  };
+
+  for (const { input } of inputs) {
+    input.addEventListener('input', () => {
+      const { total } = calcOrder();
+      totalEl.textContent = `${t('visit.total', 'Total')}: ₹${total.toFixed(2)}`;
+    });
+  }
+
+  const send = el('button', t('visit.send'), 'btn btn-outline');
   send.type = 'button';
   send.onclick = () => {
-    const lines = inputs.filter((x) => Number(x.input.value) > 0).map((x) => `${x.p.name} x ${x.input.value}`);
+    const { lines } = calcOrder();
     if (!lines.length) { alert(t('visit.pick')); return; }
     const text = encodeURIComponent([t('visit.hello'), ...lines].join('\n'));
     window.open(`${whatsappLink(shop.whatsapp_number)}?text=${text}`, '_blank', 'noopener');
   };
+
+  const payBtn = el('button', t('visit.payRazorpay', 'Pay with Razorpay'), 'btn btn-primary');
+  payBtn.type = 'button';
+  payBtn.onclick = async () => {
+    const { total, lines } = calcOrder();
+    if (!lines.length) { alert(t('visit.pick')); return; }
+    setAlert(alertEl, '');
+    payBtn.disabled = true;
+    try {
+      const res = await openRazorpayCheckout({
+        amountInr: total,
+        shopName: shop.name,
+        description: lines.join(', ').slice(0, 250),
+      });
+      if (res.ok) {
+        setAlert(alertEl, `${t('visit.paymentSuccess', 'Payment successful! Reference ID')}: ${res.paymentId}`, 'success');
+      } else if (res.reason !== 'DISMISSED') {
+        setAlert(alertEl, res.error || t('auth.errorGeneric'), 'error');
+      }
+    } catch (err) {
+      setAlert(alertEl, err.message || t('auth.errorGeneric'), 'error');
+    } finally {
+      payBtn.disabled = false;
+    }
+  };
+
+  const actions = el('div', null, 'actions-row');
+  actions.append(payBtn, send);
   box.prepend(el('h2', t('visit.enquiry')));
-  box.append(send);
+  box.append(totalEl, alertEl, actions);
   return box;
 }
 
