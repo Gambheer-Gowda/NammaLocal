@@ -61,7 +61,10 @@ export function enquiry(shop) {
         shopName: shop.name,
         description: lines.join(', ').slice(0, 250),
       });
-      if (res.ok) {
+      if (res.ok && res.method === 'upi') {
+        setAlert(alertEl, t('visit.upiRedirect', 'You will be redirected to your UPI app.'), 'success');
+        window.location.href = res.upiUrl;
+      } else if (res.ok) {
         setAlert(alertEl, `${t('visit.paymentSuccess', 'Payment successful! Reference ID')}: ${res.paymentId}`, 'success');
       } else if (res.reason !== 'DISMISSED') {
         setAlert(alertEl, res.error || t('auth.errorGeneric'), 'error');

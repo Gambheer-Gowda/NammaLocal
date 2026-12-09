@@ -144,6 +144,12 @@
           return;
         }
 
+        if (res.method === 'upi') {
+          setAlert(alertEl, t('visit.upiRedirect', 'You will be redirected to your UPI app.'), 'success');
+          window.location.href = res.upiUrl;
+          return;
+        }
+
         const { data: updated, error: updateErr } = await activateSponsorship({
           businessId: currentBiz.id,
           plan,

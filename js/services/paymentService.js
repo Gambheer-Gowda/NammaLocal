@@ -28,22 +28,36 @@ export async function getRazorpayKeyId() {
   }
 }
 
-export async function openRazorpayCheckout({ amountInr, shopName, description, prefill = {} }) {
-  const key = await getRazorpayKeyId();
-  if (!key) {
-    return {
-      ok: false,
-      reason: 'MISSING_KEY',
-      error: 'Add RAZORPAY_KEY_ID=rzp_test_... to .env and restart the server to enable Razorpay Checkout.',
-    };
-  }
+export function buildUpiLink({ amountInr, shopName, description, upiId = 'nammalocal@upi' }) {
+  const params = new URLSearchParams({
+    pa: upiId,
+    pn: shopName || 'ನಮ್ಮ Local',
+    am: Number(amountInr).toFixed(2),
+    cu: 'INR',
+    tn: (description || 'Order payment').slice(0, 80),
+  });
+  return `upi://pay?${params.toString()}`;
+}
 
+export async function openRazorpayCheckout({ amountInr, shopName, description, prefill = {} }) {
   const paise = Math.round(Number(amountInr) * 100);
   if (!paise || paise < 100) {
     return {
       ok: false,
       reason: 'INVALID_AMOUNT',
       error: 'Minimum payable amount is ₹1.00.',
+    };
+  }
+
+  const key = await getRazorpayKeyId();
+  if (!key) {
+    const upiUrl = buildUpiLink({ amountInr, shopName, description });
+    return {
+      ok: true,
+      method: 'upi',
+      upiUrl,
+      paymentId: `UPI-${Date.now()}`,
+      message: 'You will be redirected to your UPI app.',
     };
   }
 

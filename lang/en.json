@@ -430,7 +430,8 @@
     "save": "Save review",
     "total": "Total",
     "payRazorpay": "Pay with Razorpay",
-    "paymentSuccess": "Payment successful! Reference ID"
+    "paymentSuccess": "Payment successful! Reference ID",
+    "upiRedirect": "You will be redirected to your UPI app."
   },
   "about": {
     "title": "About NammaLocal",
