@@ -110,17 +110,6 @@
       try {
         let sent = false;
         try {
-          const res = await fetch(apiUrl('/api/contact'), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
-          if (res.ok) sent = true;
-        } catch {
-          // Fall through to direct FormSubmit AJAX
-        }
-
-        if (!sent) {
           const fsRes = await fetch('https://formsubmit.co/ajax/gambheergowdart@gmail.com', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -133,7 +122,18 @@
               message,
             }),
           });
-          if (!fsRes.ok) {
+          if (fsRes.ok) sent = true;
+        } catch {
+          // Fall through to backend API
+        }
+
+        if (!sent) {
+          const res = await fetch(apiUrl('/api/contact'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) {
             throw new Error('Could not deliver message right now. Please try again.');
           }
         }
