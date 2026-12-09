@@ -1,44 +1,48 @@
-/* Design System Tokens — Corbel Light & Dark Theme */
+/* NammaLocal — Hand-Painted Indian Shop Signboard Design Tokens */
 :root {
   color-scheme: light;
 
-  /* Brand & Accent */
-  --color-primary: #2a6f9a;
-  --color-primary-hover: #1d5578;
-  --color-primary-light: #d6e8f5;
-  --color-secondary: #1b6e78;
-  --color-secondary-light: #d3ecee;
+  /* Bold Flat Signboard Palette */
+  --color-primary: #c83e1b;
+  --color-primary-hover: #a33012;
+  --color-primary-light: #fdebe5;
+  --color-secondary: #0f6b5e;
+  --color-secondary-light: #e3f4f1;
+  --color-accent: #e69f00;
+  --color-accent-light: #fef4d6;
 
-  /* Neutrals */
-  --color-bg: #e6ecef;
-  --color-surface: #fbfcfd;
-  --color-surface-muted: rgba(20, 32, 42, 0.06);
-  --color-border: rgba(20, 32, 42, 0.11);
-  --color-border-strong: rgba(20, 32, 42, 0.2);
-  --color-text: #14202a;
-  --color-text-muted: #4c5a65;
-  --color-text-inverse: #f3f7f8;
+  /* Neutrals (Warm Chalk & Charcoal Ink) */
+  --color-bg: #fbf6ec;
+  --color-surface: #fffdf8;
+  --color-surface-muted: #f2e9d8;
+  --color-border: #1b1917;
+  --color-border-subtle: #d6c9b4;
+  --color-border-strong: #1b1917;
+  --color-text: #1b1917;
+  --color-text-muted: #524b43;
+  --color-text-inverse: #fffdf8;
 
   /* Semantic */
-  --color-success: #22735c;
-  --color-success-bg: #d5eee4;
-  --color-success-border: #86efac;
-  --color-warning: #85580a;
-  --color-warning-bg: #f5ead2;
-  --color-warning-border: #fcd34d;
-  --color-danger: #b1412a;
-  --color-danger-bg: #f8e1da;
-  --color-danger-border: #fca5a5;
+  --color-success: #0f6b5e;
+  --color-success-bg: #e3f4f1;
+  --color-success-border: #0f6b5e;
+  --color-warning: #8f5600;
+  --color-warning-bg: #fef4d6;
+  --color-warning-border: #e69f00;
+  --color-danger: #b42318;
+  --color-danger-bg: #fee4e2;
+  --color-danger-border: #b42318;
 
   /* Typography */
-  --font-sans: "Urbanist", "Avenir Next", "Avenir", "Segoe UI Variable Display", "Segoe UI", "Noto Sans Kannada", system-ui, -apple-system, sans-serif;
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 0.9375rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.5rem;
-  --text-3xl: 1.875rem;
+  --font-display: "Fraunces", "Noto Sans Kannada", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Kannada", system-ui, -apple-system, sans-serif;
+  --text-xs: 0.78rem;
+  --text-sm: 0.9rem;
+  --text-base: 1rem;
+  --text-lg: 1.15rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.65rem;
+  --text-3xl: 2.15rem;
 
   /* Spacing */
   --space-1: 0.25rem;
@@ -50,93 +54,54 @@
   --space-8: 2rem;
   --space-12: 3rem;
 
-  /* Radii & Shadows */
-  --radius-sm: 0.625rem;
-  --radius-md: 0.875rem;
-  --radius-lg: 1.375rem;
+  /* Signboard Radii & Hard Offset Shadows */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
   --radius-full: 9999px;
-  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 8px 20px -14px rgba(28, 60, 82, 0.22);
-  --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.75) inset, 0 24px 48px -30px rgba(28, 60, 82, 0.28);
-  --shadow-lg: 0 24px 60px -18px rgba(20, 40, 56, 0.34), 0 2px 6px rgba(20, 40, 56, 0.08);
+  --shadow-sm: 3px 3px 0 #1b1917;
+  --shadow-md: 5px 5px 0 #1b1917;
+  --shadow-lg: 8px 8px 0 #1b1917;
 
   /* Layout */
-  --container-max: 76rem;
-  --header-height: 4.25rem;
-  --focus-ring: 2px solid #14202a;
-
-  /* Corbel Glass & Pastel Tokens */
-  --cb-bg: #e6ecef;
-  --cb-mesh-a: #bcd9f2;
-  --cb-mesh-b: #bfe6d6;
-  --cb-mesh-c: #f6cfc7;
-  --cb-glass: rgba(255, 255, 255, 0.58);
-  --cb-glass-2: rgba(255, 255, 255, 0.76);
-  --cb-glass-3: rgba(255, 255, 255, 0.94);
-  --cb-rim: rgba(255, 255, 255, 0.86);
-  --cb-well: rgba(20, 32, 42, 0.06);
-  --cb-line: rgba(20, 32, 42, 0.09);
-  --cb-line-2: rgba(20, 32, 42, 0.17);
-  --cb-shadow: 0 1px 0 rgba(255, 255, 255, 0.75) inset, 0 24px 48px -30px rgba(28, 60, 82, 0.28);
-  --cb-text: #14202a;
-  --cb-muted: #4c5a65;
-  --cb-pill: #14202a;
-  --cb-on-pill: #f3f7f8;
-  --cb-sky: #a9d2f1;
-  --cb-mint: #a7e1ca;
-  --cb-lemon: #f1e08f;
-  --cb-coral: #f6b4a3;
-  --cb-ocean: #1f4d6a;
+  --container-max: 74rem;
+  --header-height: 4.5rem;
+  --focus-ring: 3px solid #e69f00;
 }
 
-:root[data-theme="dark"],
-.cb-dash[data-theme="dark"] {
+:root[data-theme="dark"] {
   color-scheme: dark;
 
-  --color-primary: #79b6e3;
-  --color-primary-hover: #a9d2f1;
-  --color-primary-light: rgba(121, 182, 227, 0.16);
-  --color-secondary: #6ccbd3;
-  --color-secondary-light: rgba(108, 203, 211, 0.15);
+  --color-primary: #e85d35;
+  --color-primary-hover: #f27652;
+  --color-primary-light: #3a1e15;
+  --color-secondary: #2ba896;
+  --color-secondary-light: #132e2a;
+  --color-accent: #f2b429;
+  --color-accent-light: #33270b;
 
-  --color-bg: #0c1216;
-  --color-surface: #172129;
-  --color-surface-muted: rgba(255, 255, 255, 0.065);
-  --color-border: rgba(255, 255, 255, 0.1);
-  --color-border-strong: rgba(255, 255, 255, 0.18);
-  --color-text: #e8eef1;
-  --color-text-muted: #a7b3bb;
-  --color-text-inverse: #0f171c;
+  --color-bg: #141210;
+  --color-surface: #1e1b18;
+  --color-surface-muted: #2a2521;
+  --color-border: #faf4e8;
+  --color-border-subtle: #433c35;
+  --color-border-strong: #faf4e8;
+  --color-text: #faf4e8;
+  --color-text-muted: #c4b8a8;
+  --color-text-inverse: #141210;
 
-  --color-success: #6fd3b0;
-  --color-success-bg: rgba(111, 211, 176, 0.14);
-  --color-success-border: rgba(111, 211, 176, 0.35);
-  --color-warning: #e8bd62;
-  --color-warning-bg: rgba(232, 189, 98, 0.14);
-  --color-warning-border: rgba(232, 189, 98, 0.35);
-  --color-danger: #f2937c;
-  --color-danger-bg: rgba(242, 147, 124, 0.14);
-  --color-danger-border: rgba(242, 147, 124, 0.35);
+  --color-success: #3fc4b0;
+  --color-success-bg: #132e2a;
+  --color-success-border: #3fc4b0;
+  --color-warning: #f2b429;
+  --color-warning-bg: #33270b;
+  --color-warning-border: #f2b429;
+  --color-danger: #f97066;
+  --color-danger-bg: #3b1714;
+  --color-danger-border: #f97066;
 
-  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 24px -14px rgba(0, 0, 0, 0.65);
-  --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 48px -30px rgba(0, 0, 0, 0.72);
-  --shadow-lg: 0 24px 60px -18px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --focus-ring: 2px solid #e8eef1;
-
-  --cb-bg: #0c1216;
-  --cb-mesh-a: rgba(70, 140, 200, 0.3);
-  --cb-mesh-b: rgba(46, 160, 128, 0.22);
-  --cb-mesh-c: rgba(230, 120, 95, 0.14);
-  --cb-glass: rgba(255, 255, 255, 0.055);
-  --cb-glass-2: rgba(255, 255, 255, 0.09);
-  --cb-glass-3: #1d272e;
-  --cb-rim: rgba(255, 255, 255, 0.085);
-  --cb-well: rgba(255, 255, 255, 0.07);
-  --cb-line: rgba(255, 255, 255, 0.1);
-  --cb-line-2: rgba(255, 255, 255, 0.18);
-  --cb-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 48px -30px rgba(0, 0, 0, 0.72);
-  --cb-text: #e8eef1;
-  --cb-muted: #a7b3bb;
-  --cb-pill: #e8eef1;
-  --cb-on-pill: #0f171c;
-  --cb-ocean: #24597a;
+  --shadow-sm: 3px 3px 0 #000000;
+  --shadow-md: 5px 5px 0 #000000;
+  --shadow-lg: 8px 8px 0 #000000;
+  --focus-ring: 3px solid #f2b429;
 }

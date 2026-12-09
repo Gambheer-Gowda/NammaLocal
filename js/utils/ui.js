@@ -126,46 +126,48 @@ export function applyTheme(theme) {
   return next;
 }
 
-function ensureAmbientMesh() {
-  if (!document.body || document.querySelector('.cb-mesh')) return;
-  const mesh = document.createElement('div');
-  mesh.className = 'cb-mesh';
-  mesh.setAttribute('aria-hidden', 'true');
-  mesh.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
-  document.body.prepend(mesh);
+export function initScrollReveal(root = document) {
+  if (typeof IntersectionObserver === 'undefined') return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const targets = [...root.querySelectorAll('[data-reveal]')];
+  if (!targets.length) return;
+
+  document.documentElement.classList.add('has-reveal');
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    }
+  }, { threshold: 0.12 });
+
+  for (const el of targets) observer.observe(el);
 }
 
-let spotlightInit = false;
-
-function initSpotlightCards() {
-  if (spotlightInit) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  spotlightInit = true;
-  let rafId = 0;
-  let lastX = -999;
-  let lastY = -999;
-
-  document.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch') return;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    if (rafId) return;
-    rafId = requestAnimationFrame(() => {
-      rafId = 0;
-      const rootStyle = document.documentElement.style;
-      rootStyle.setProperty('--x', lastX.toFixed(2));
-      rootStyle.setProperty('--xp', (lastX / Math.max(1, window.innerWidth)).toFixed(2));
-      rootStyle.setProperty('--y', lastY.toFixed(2));
-      rootStyle.setProperty('--yp', (lastY / Math.max(1, window.innerHeight)).toFixed(2));
-    });
-  }, { passive: true });
+export function animateCount(el, target, formatter = (v) => String(Math.round(v)), duration = 650) {
+  if (!el) return;
+  const end = Number(target) || 0;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || duration <= 0) {
+    el.textContent = formatter(end);
+    return;
+  }
+  const start = performance.now();
+  const step = (now) => {
+    const tNorm = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - tNorm, 3);
+    el.textContent = formatter(end * eased);
+    if (tNorm < 1) requestAnimationFrame(step);
+    else el.textContent = formatter(end);
+  };
+  requestAnimationFrame(step);
 }
 
 export async function initNavbar(activeKey = '') {
   await initI18n();
   applyTheme(getTheme());
-  ensureAmbientMesh();
-  initSpotlightCards();
+  initScrollReveal();
 
   const root = document.getElementById('navbar-root');
   if (!root) return null;

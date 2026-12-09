@@ -12,7 +12,17 @@
 
   <main class="page-main">
     <div class="container">
-      <section class="card auth-card">
+      <div class="nl-auth-split">
+        <aside class="nl-board-hero" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: center;">
+          <span class="nl-hero-badge" data-i18n="app.name">NammaLocal</span>
+          <h2 class="card-title" style="font-size: var(--text-3xl);" data-i18n="auth.registerTitle">Create Account</h2>
+          <p class="card-subtitle" data-i18n="app.tagline">Discover local shops, manage your business, and track daily sales.</p>
+          <div class="actions-row">
+            <a class="btn btn-accent btn-sm" href="explore.html" data-i18n="home.exploreCta">Explore shops</a>
+          </div>
+        </aside>
+
+        <section class="card auth-card">
         <h1 class="card-title" data-i18n="auth.registerTitle">Create Account</h1>
         <p class="card-subtitle" data-i18n="auth.registerSubtitle">Register as a customer or a shop owner.</p>
 
@@ -105,6 +115,7 @@
           <a href="login.html" data-i18n="auth.loginLink">Login here</a>
         </p>
       </section>
+      </div>
     </div>
   </main>
 

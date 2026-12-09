@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title data-i18n-title="app.name">Local Business Portal</title>
+  <title data-i18n-title="app.name">NammaLocal</title>
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/global.css">
 </head>
@@ -12,46 +12,45 @@
 
   <main class="page-main">
     <div class="container">
-      <section class="cb-ocean" style="margin-bottom: var(--space-5);">
-        <h1 class="card-title" data-i18n="home.title">Local Business Portal</h1>
+      <section class="nl-board-hero" id="hero-board">
+        <span class="nl-hero-badge" data-i18n="app.shortName">NL</span>
+        <div class="nl-signboard-3d-wrap">
+          <h1 id="hero-signboard" class="nl-signboard-3d" data-i18n="home.title">NammaLocal</h1>
+        </div>
         <p class="card-subtitle" data-i18n="home.subtitle">Connecting local businesses and customers in your neighbourhood.</p>
 
         <div class="actions-row">
-          <a class="cb-btn cb-btn-ink" href="explore.html" data-i18n="home.exploreCta">Explore shops</a>
+          <a class="btn btn-accent" href="explore.html" data-i18n="home.exploreCta">Explore shops</a>
           <span id="home-guest-actions" class="actions-row" style="margin-top: 0;" hidden>
-            <a class="cb-btn" href="login.html" data-i18n="home.loginCta">Login to your account</a>
-            <a class="cb-btn" href="register.html" data-i18n="home.registerCta">Create an account</a>
+            <a class="btn btn-primary" href="login.html" data-i18n="home.loginCta">Login to your account</a>
+            <a class="btn btn-outline" href="register.html" data-i18n="home.registerCta">Create an account</a>
           </span>
           <span id="home-auth-actions" class="actions-row" style="margin-top: 0;" hidden>
-            <a id="home-dashboard-link" class="cb-btn" href="#" data-i18n="home.dashboardCta">Go to Dashboard</a>
+            <a id="home-dashboard-link" class="btn btn-primary" href="#" data-i18n="home.dashboardCta">Go to Dashboard</a>
           </span>
         </div>
       </section>
 
-      <div class="cb-tiles-grid" style="grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));">
-        <article class="cb-tile cb-sky">
-          <div class="cb-tile-head" data-i18n="explore.title">Explore shops</div>
-          <div class="cb-tile-value" data-i18n="explore.catalogue">Products and services</div>
-          <p class="cb-tile-desc" data-i18n="home.subtitle">Connecting local businesses and customers in your neighbourhood.</p>
-          <div class="cb-tile-foot">
-            <a href="explore.html" class="cb-tile-link" data-i18n="home.exploreCta">Explore shops</a>
-          </div>
+      <div class="form-grid">
+        <article class="card nl-tile-primary" data-reveal>
+          <span class="badge" data-i18n="explore.title">Explore shops</span>
+          <h2 class="card-title" style="margin-top: var(--space-3);" data-i18n="explore.catalogue">Products and services</h2>
+          <p class="card-subtitle" data-i18n="home.subtitle">Connecting local businesses and customers in your neighbourhood.</p>
+          <a class="btn btn-primary btn-sm" href="explore.html" data-i18n="home.exploreCta">Explore shops</a>
         </article>
-        <article class="cb-tile cb-mint">
-          <div class="cb-tile-head" data-i18n="dashboard.ownerTitle">Owner Dashboard</div>
-          <div class="cb-tile-value" data-i18n="shop.billing">New bill</div>
-          <p class="cb-tile-desc" data-i18n="dashboard.tileBillingDesc">Create bills, print receipts, and view sales history.</p>
-          <div class="cb-tile-foot">
-            <a href="login.html" class="cb-tile-link" data-i18n="nav.login">Login</a>
-          </div>
+
+        <article class="card nl-tile-secondary" data-reveal>
+          <span class="badge" data-i18n="dashboard.ownerTitle">Owner Dashboard</span>
+          <h2 class="card-title" style="margin-top: var(--space-3);" data-i18n="shop.billing">New bill</h2>
+          <p class="card-subtitle" data-i18n="dashboard.tileBillingDesc">Create bills, print receipts, and view sales history.</p>
+          <a class="btn btn-outline btn-sm" href="login.html" data-i18n="nav.login">Login</a>
         </article>
-        <article class="cb-tile cb-lemon">
-          <div class="cb-tile-head" data-i18n="shop.analytics">Analytics</div>
-          <div class="cb-tile-value" data-i18n="analytics.title">Analytics</div>
-          <p class="cb-tile-desc" data-i18n="dashboard.tileInsightsDesc">Track charts, udhaar balances, and expenses.</p>
-          <div class="cb-tile-foot">
-            <a href="register.html" class="cb-tile-link" data-i18n="nav.register">Register</a>
-          </div>
+
+        <article class="card nl-tile-accent" data-reveal>
+          <span class="badge" data-i18n="shop.analytics">Analytics</span>
+          <h2 class="card-title" style="margin-top: var(--space-3);" data-i18n="analytics.title">Analytics</h2>
+          <p class="card-subtitle" data-i18n="dashboard.tileInsightsDesc">Track charts, udhaar balances, and expenses.</p>
+          <a class="btn btn-outline btn-sm" href="register.html" data-i18n="nav.register">Register</a>
         </article>
       </div>
     </div>
@@ -71,6 +70,27 @@
       authActions.hidden = false;
     } else {
       guestActions.hidden = false;
+    }
+
+    // Interactive 3D signboard headline tilt (respects prefers-reduced-motion)
+    const heroBoard = document.getElementById('hero-board');
+    const signboard = document.getElementById('hero-signboard');
+    if (heroBoard && signboard && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const tilt = (clientX, clientY) => {
+        const rect = heroBoard.getBoundingClientRect();
+        const x = (clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+        const y = (clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+        signboard.style.transform = `rotateX(${(-y * 14).toFixed(2)}deg) rotateY(${(x * 18).toFixed(2)}deg) translateZ(10px)`;
+      };
+      const reset = () => { signboard.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0px)'; };
+      heroBoard.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'touch') tilt(e.clientX, e.clientY);
+      }, { passive: true });
+      heroBoard.addEventListener('touchmove', (e) => {
+        if (e.touches[0]) tilt(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      heroBoard.addEventListener('pointerleave', reset);
+      heroBoard.addEventListener('touchend', reset);
     }
   </script>
 </body>

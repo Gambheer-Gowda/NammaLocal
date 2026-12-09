@@ -15,23 +15,33 @@
       <div id="dash-loading" class="card loading-state" data-i18n="dashboard.loading">Checking your session...</div>
       <div id="dash-error" class="alert alert-error" role="status" aria-live="polite" hidden></div>
 
-      <section id="dash-content" class="card" hidden>
-        <span class="badge" data-i18n="roles.customer">Customer</span>
-        <h1 class="card-title" data-i18n="dashboard.customerTitle">Customer Dashboard</h1>
-        <p class="card-subtitle" data-i18n="dashboard.customerSubtitle">Your customer account is ready. Discovery and profile features will appear here in upcoming phases.</p>
+      <section id="dash-content" class="form-grid" hidden>
+        <div class="card">
+          <span class="badge" data-i18n="roles.customer">Customer</span>
+          <h1 class="card-title" style="margin-top: var(--space-3);" data-i18n="dashboard.customerTitle">Customer Dashboard</h1>
+          <p class="card-subtitle" data-i18n="dashboard.customerSubtitle">Your customer account is ready. Discovery and profile features will appear here in upcoming phases.</p>
 
-        <p>
-          <strong data-i18n="dashboard.welcome">Welcome</strong>:
-          <span id="user-name"></span>
-        </p>
-        <p>
-          <strong data-i18n="dashboard.emailLabel">Email</strong>:
-          <span id="user-email"></span>
-        </p>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label" data-i18n="dashboard.welcome">Welcome</span>
+              <span id="user-name" class="detail-value"></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label" data-i18n="dashboard.emailLabel">Email</span>
+              <span id="user-email" class="detail-value"></span>
+            </div>
+          </div>
 
-        <div class="actions-row">
+          <div class="actions-row">
+            <button id="dash-logout" type="button" class="btn btn-outline btn-sm" data-i18n="dashboard.logoutBtn">Logout</button>
+          </div>
+        </div>
+
+        <div class="card nl-tile-secondary">
+          <span class="badge" data-i18n="explore.title">Explore shops</span>
+          <h2 class="card-title" style="margin-top: var(--space-3);" data-i18n="home.exploreCta">Explore shops</h2>
+          <p class="card-subtitle" data-i18n="home.subtitle">Connecting local businesses and customers in your neighbourhood.</p>
           <a href="../explore.html" class="btn btn-primary" data-i18n="home.exploreCta">Explore shops</a>
-          <button id="dash-logout" type="button" class="btn btn-outline" data-i18n="dashboard.logoutBtn">Logout</button>
         </div>
       </section>
     </div>

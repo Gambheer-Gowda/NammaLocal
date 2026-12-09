@@ -10,7 +10,10 @@
 <body>
   <div id="navbar-root"></div>
   <main class="page-main"><div class="container">
-    <h1 data-i18n="explore.title">Explore shops</h1>
+    <div class="nl-board-hero" style="padding: var(--space-6); margin-bottom: var(--space-5);">
+      <h1 class="card-title" data-i18n="explore.title">Explore shops</h1>
+      <p class="card-subtitle" style="margin-bottom: 0;" data-i18n="home.subtitle">Connecting local businesses and customers in your neighbourhood.</p>
+    </div>
     <div class="card" style="margin-bottom: var(--space-4);">
       <div class="form-grid">
         <div class="field"><label for="q" data-i18n="explore.search">Shop or product</label><input type="search" id="q"></div>
@@ -22,7 +25,7 @@
     <div id="list" class="form-grid"></div>
   </div></main>
   <script type="module">
-    import { initNavbar } from './js/utils/ui.js';
+    import { initNavbar, initScrollReveal } from './js/utils/ui.js';
     import { t } from './js/utils/i18n.js';
     import { getShops, getShop, el, summary, whatsappLink } from './js/services/discoverService.js';
     await initNavbar('home');
@@ -46,17 +49,19 @@
       $('state').textContent = error ? t('explore.error') : found.length ? '' : t('explore.empty');
       $('list').replaceChildren(...found.map((s) => {
         const card = el('article', null, 'card');
+        card.setAttribute('data-reveal', '');
         if (s.image_url) {
           const img = el('img');
-          img.src = s.image_url; img.alt = s.name; img.style.width = '100%'; img.style.maxHeight = '180px'; img.style.objectFit = 'cover'; img.style.borderRadius = '14px'; img.style.marginBottom = '12px';
+          img.src = s.image_url; img.alt = s.name; img.style.width = '100%'; img.style.maxHeight = '180px'; img.style.objectFit = 'cover'; img.style.borderRadius = 'var(--radius-sm)'; img.style.marginBottom = '12px'; img.style.border = '2px solid var(--color-border)';
           card.append(img);
         }
-        const link = el('a', t('explore.view'), 'btn btn-primary');
+        const link = el('a', t('explore.view'), 'btn btn-primary btn-sm');
         link.href = `business.html?id=${s.id}`;
         card.append(el('h2', s.name), el('p', [s.categories?.name, s.locality].filter(Boolean).join(', ')),
           el('p', s.description || ''), el('p', s.phone), summary(s), link);
         return card;
       }));
+      initScrollReveal($('list'));
     }
     ['q', 'cat', 'loc'].forEach((id) => $(id).addEventListener('input', render));
     document.addEventListener('languagechange', render);

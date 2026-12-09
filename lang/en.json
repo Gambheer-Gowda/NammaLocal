@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "Local Business Portal",
-    "shortName": "LBP",
+    "name": "NammaLocal",
+    "shortName": "NL",
     "tagline": "Discover local shops, manage your business, and track daily sales."
   },
   "nav": {
@@ -16,7 +16,7 @@
     "themeLight": "Light"
   },
   "home": {
-    "title": "Local Business Portal",
+    "title": "NammaLocal",
     "subtitle": "Connecting local businesses and customers in your neighbourhood.",
     "loginCta": "Login to your account",
     "registerCta": "Create an account",
