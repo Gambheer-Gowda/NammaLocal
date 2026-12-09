@@ -43,6 +43,14 @@
     <div id="dlg-image-box" class="image-preview-box" hidden>
       <img id="dlg-image" alt="">
     </div>
+    <div id="dlg-geotag-box" class="image-preview-box" hidden>
+      <p class="detail-label" style="padding: var(--space-2) var(--space-2) 0;" data-i18n="business.geoTagPhotoLabel">Geo-tag Photo of Store with Owner</p>
+      <img id="dlg-geotag" alt="">
+    </div>
+    <div id="dlg-license-box" class="image-preview-box" hidden>
+      <p class="detail-label" style="padding: var(--space-2) var(--space-2) 0;" data-i18n="business.licensePhotoLabel">Retail Shop License Photo</p>
+      <img id="dlg-license" alt="">
+    </div>
     <div id="dlg-rejection-box" class="alert alert-error" hidden>
       <strong data-i18n="business.rejectionReasonLabel">Rejection Reason</strong>:
       <span id="dlg-rejection-reason"></span>
@@ -300,6 +308,26 @@
         imgBox.hidden = false;
       } else {
         imgBox.hidden = true;
+      }
+
+      const geoBox = document.getElementById('dlg-geotag-box');
+      if (biz.geo_tag_photo_url) {
+        const geoImg = document.getElementById('dlg-geotag');
+        geoImg.src = biz.geo_tag_photo_url;
+        geoImg.alt = `${biz.name} geo-tag`;
+        geoBox.hidden = false;
+      } else {
+        geoBox.hidden = true;
+      }
+
+      const licBox = document.getElementById('dlg-license-box');
+      if (biz.license_photo_url) {
+        const licImg = document.getElementById('dlg-license');
+        licImg.src = biz.license_photo_url;
+        licImg.alt = `${biz.name} license`;
+        licBox.hidden = false;
+      } else {
+        licBox.hidden = true;
       }
 
       const rejBox = document.getElementById('dlg-rejection-box');

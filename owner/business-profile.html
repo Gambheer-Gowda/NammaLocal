@@ -89,6 +89,9 @@
               <input type="text" id="longitude" name="longitude" inputmode="decimal">
             </div>
           </div>
+          <div class="actions-row" style="margin-bottom: var(--space-4);">
+            <button id="capture-gps-btn" type="button" class="btn btn-outline btn-sm" data-i18n="business.captureGps">Capture GPS Location</button>
+          </div>
 
           <div class="field">
             <label for="image_file" data-i18n="business.imageLabel">Business Image</label>
@@ -99,6 +102,26 @@
               <div class="actions-row" style="margin-top: var(--space-2);">
                 <button id="remove-image-btn" type="button" class="btn btn-danger btn-sm"
                   data-i18n="business.removeImage">Remove Image</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="geo_tag_file" data-i18n="business.geoTagPhotoLabel">Geo-tag Photo of Store with Owner *</label>
+              <input type="file" id="geo_tag_file" name="geo_tag_file" accept="image/jpeg,image/png,image/webp" required>
+              <span class="field-hint" data-i18n="business.geoTagPhotoHint">Mandatory: photo of store front with owner &amp; location tag (JPG/PNG/WebP, max 5 MB)</span>
+              <div id="geo-tag-preview-box" class="image-preview-box" hidden>
+                <img id="geo-tag-preview" alt="">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="license_file" data-i18n="business.licensePhotoLabel">Retail Shop License Photo *</label>
+              <input type="file" id="license_file" name="license_file" accept="image/jpeg,image/png,image/webp" required>
+              <span class="field-hint" data-i18n="business.licensePhotoHint">Mandatory: clear photo of your retail shop license / registration (JPG/PNG/WebP, max 5 MB)</span>
+              <div id="license-preview-box" class="image-preview-box" hidden>
+                <img id="license-preview" alt="">
               </div>
             </div>
           </div>
@@ -177,6 +200,55 @@
       const removeImageBtn = document.getElementById('remove-image-btn');
       let imageRemoved = false;
 
+      const geoTagInput = document.getElementById('geo_tag_file');
+      const geoTagPreviewBox = document.getElementById('geo-tag-preview-box');
+      const geoTagPreviewImg = document.getElementById('geo-tag-preview');
+
+      const licenseInput = document.getElementById('license_file');
+      const licensePreviewBox = document.getElementById('license-preview-box');
+      const licensePreviewImg = document.getElementById('license-preview');
+
+      const captureGpsBtn = document.getElementById('capture-gps-btn');
+      captureGpsBtn.addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          setAlert(alertEl, t('business.gpsUnsupported', 'Geolocation is not supported in this browser.'), 'error');
+          return;
+        }
+        captureGpsBtn.disabled = true;
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            form.latitude.value = pos.coords.latitude.toFixed(6);
+            form.longitude.value = pos.coords.longitude.toFixed(6);
+            captureGpsBtn.disabled = false;
+          },
+          () => {
+            setAlert(alertEl, t('business.gpsDenied', 'Could not capture GPS location. Please allow location access or enter manually.'), 'error');
+            captureGpsBtn.disabled = false;
+          },
+          { enableHighAccuracy: true, timeout: 10000 },
+        );
+      });
+
+      const bindPreview = (inputEl, boxEl, imgEl, altText) => {
+        inputEl.addEventListener('change', () => {
+          setAlert(alertEl, '');
+          const f = inputEl.files?.[0];
+          if (!f) return;
+          const check = validateFile(f, IMAGE_MIME_TYPES);
+          if (!check.valid) {
+            inputEl.value = '';
+            setAlert(alertEl, check.reason === 'size' ? t('business.invalidFileSize') : t('business.invalidImageType'), 'error');
+            return;
+          }
+          imgEl.src = URL.createObjectURL(f);
+          imgEl.alt = altText;
+          boxEl.hidden = false;
+        });
+      };
+
+      bindPreview(geoTagInput, geoTagPreviewBox, geoTagPreviewImg, 'Geo-tag store photo with owner');
+      bindPreview(licenseInput, licensePreviewBox, licensePreviewImg, 'Retail shop license photo');
+
       imageInput.addEventListener('change', () => {
         setAlert(alertEl, '');
         const file = imageInput.files?.[0];
@@ -216,11 +288,47 @@
           return;
         }
 
+        const geoTagFile = geoTagInput.files?.[0];
+        const licenseFile = licenseInput.files?.[0];
+        let geoTagPhotoUrl = existingBiz?.geo_tag_photo_url || null;
+        let licensePhotoUrl = existingBiz?.license_photo_url || null;
+
+        if (!geoTagFile && !geoTagPhotoUrl) {
+          setAlert(alertEl, t('business.geoTagRequired', 'Please upload a geo-tag photo of the store with the owner.'), 'error');
+          geoTagInput.focus();
+          return;
+        }
+        if (!licenseFile && !licensePhotoUrl) {
+          setAlert(alertEl, t('business.licenseRequired', 'Please upload your retail shop license photo.'), 'error');
+          licenseInput.focus();
+          return;
+        }
+
         const submitKey = existingBiz
           ? (existingBiz.status === 'rejected' ? 'business.submitResubmit' : 'business.submitUpdate')
           : 'business.submitCreate';
 
         setButtonLoading(submitBtn, true, t('business.saving'), t(submitKey));
+
+        for (const [f, assign] of [
+          [geoTagFile, (u) => { geoTagPhotoUrl = u; }],
+          [licenseFile, (u) => { licensePhotoUrl = u; }],
+        ]) {
+          if (!f) continue;
+          const check = validateFile(f, IMAGE_MIME_TYPES);
+          if (!check.valid) {
+            setButtonLoading(submitBtn, false, t('business.saving'), t(submitKey));
+            setAlert(alertEl, check.reason === 'size' ? t('business.invalidFileSize') : t('business.invalidImageType'), 'error');
+            return;
+          }
+          const { url, error: uploadError } = await uploadBusinessImage(auth.user.id, f);
+          if (uploadError) {
+            setButtonLoading(submitBtn, false, t('business.saving'), t(submitKey));
+            setAlert(alertEl, uploadError.message || t('auth.errorGeneric'), 'error');
+            return;
+          }
+          assign(url);
+        }
 
         const previousImageUrl = existingBiz?.image_url || null;
         let imageUrl = imageRemoved ? null : previousImageUrl;
@@ -256,6 +364,8 @@
           latitude: latVal ? Number(latVal) : null,
           longitude: lngVal ? Number(lngVal) : null,
           image_url: imageUrl,
+          geo_tag_photo_url: geoTagPhotoUrl,
+          license_photo_url: licensePhotoUrl,
         };
 
         if (!existingBiz) {
@@ -343,6 +453,18 @@
         previewImg.src = biz.image_url;
         previewImg.alt = biz.name || 'Business image';
         previewBox.hidden = false;
+      }
+
+      if (biz.geo_tag_photo_url) {
+        document.getElementById('geo_tag_file').required = false;
+        document.getElementById('geo-tag-preview').src = biz.geo_tag_photo_url;
+        document.getElementById('geo-tag-preview-box').hidden = false;
+      }
+
+      if (biz.license_photo_url) {
+        document.getElementById('license_file').required = false;
+        document.getElementById('license-preview').src = biz.license_photo_url;
+        document.getElementById('license-preview-box').hidden = false;
       }
     }
 

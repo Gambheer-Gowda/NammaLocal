@@ -50,6 +50,8 @@ create table if not exists public.businesses (
   latitude numeric(9,6) check (latitude is null or (latitude between -90 and 90)),
   longitude numeric(9,6) check (longitude is null or (longitude between -180 and 180)),
   image_url text,
+  geo_tag_photo_url text,
+  license_photo_url text,
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
   rejection_reason text,
   created_at timestamptz not null default now()

@@ -43,6 +43,16 @@ export async function uploadBusinessImage(userId, file) {
   return { url: data?.publicUrl || null, error: null };
 }
 
+function isMissingVerificationColumn(err) {
+  const msg = String(err?.message || '').toLowerCase();
+  return msg.includes('geo_tag_photo_url') || msg.includes('license_photo_url');
+}
+
+function stripVerificationColumns(payload) {
+  const { geo_tag_photo_url, license_photo_url, ...rest } = payload;
+  return rest;
+}
+
 export async function createBusinessWithHours({ ownerId, payload, hours }) {
   const { data: existing, error: checkError } = await getOwnerBusiness(ownerId);
   if (checkError) {
@@ -52,7 +62,7 @@ export async function createBusinessWithHours({ ownerId, payload, hours }) {
     return { data: null, error: new Error('DUPLICATE_BUSINESS') };
   }
 
-  const { data: business, error: insertError } = await supabase
+  let { data: business, error: insertError } = await supabase
     .from('businesses')
     .insert({
       owner_id: ownerId,
@@ -62,6 +72,19 @@ export async function createBusinessWithHours({ ownerId, payload, hours }) {
     })
     .select()
     .single();
+
+  if (insertError && isMissingVerificationColumn(insertError)) {
+    ({ data: business, error: insertError } = await supabase
+      .from('businesses')
+      .insert({
+        owner_id: ownerId,
+        ...stripVerificationColumns(payload),
+        status: 'pending',
+        rejection_reason: null,
+      })
+      .select()
+      .single());
+  }
 
   if (insertError) {
     return { data: null, error: insertError };
@@ -87,12 +110,21 @@ export async function createBusinessWithHours({ ownerId, payload, hours }) {
 }
 
 export async function updateBusinessWithHours({ businessId, payload, hours }) {
-  const { data: business, error: updateError } = await supabase
+  let { data: business, error: updateError } = await supabase
     .from('businesses')
     .update(payload)
     .eq('id', businessId)
     .select()
     .single();
+
+  if (updateError && isMissingVerificationColumn(updateError)) {
+    ({ data: business, error: updateError } = await supabase
+      .from('businesses')
+      .update(stripVerificationColumns(payload))
+      .eq('id', businessId)
+      .select()
+      .single());
+  }
 
   if (updateError) {
     return { data: null, error: updateError };
