@@ -77,6 +77,7 @@
   <script type="module">
     import { initNavbar, setAlert } from './js/utils/ui.js';
     import { t } from './js/utils/i18n.js';
+    import { apiUrl } from './js/config/api.js';
 
     const auth = await initNavbar('contact');
     const form = document.getElementById('contact-form');
@@ -104,7 +105,7 @@
       setAlert(alertEl, '');
 
       try {
-        const res = await fetch('/api/contact', {
+        const res = await fetch(apiUrl('/api/contact'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, email, topic, message }),

@@ -1,5 +1,7 @@
+import { apiUrl } from '../config/api.js';
+
 async function callGemini(prompt) {
-  const endpoint = new URL('../../api/ai', import.meta.url).href;
+  const endpoint = apiUrl('/api/ai');
   const res = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

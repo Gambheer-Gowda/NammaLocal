@@ -1,3 +1,5 @@
+import { apiUrl } from '../config/api.js';
+
 let checkoutPromise = null;
 
 function loadRazorpayScript() {
@@ -17,7 +19,7 @@ function loadRazorpayScript() {
 
 export async function getRazorpayKeyId() {
   try {
-    const res = await fetch('/api/config', { cache: 'no-store' });
+    const res = await fetch(apiUrl('/api/config'), { cache: 'no-store' });
     if (!res.ok) return '';
     const data = await res.json();
     return String(data?.razorpayKeyId || '').trim();
