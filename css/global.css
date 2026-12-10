@@ -2495,18 +2495,42 @@ body[data-page] .nl-subsquare-actions .btn:hover:not(:disabled) {
   border-color: var(--page-accent, #DFD6AE);
 }
 
-/* Subtle unique tint on each owner nav pill */
-body[data-page] a[href="products.html"].btn-outline:hover    { border-color: #7dd3fc; color: #7dd3fc; box-shadow: 0 0 14px rgba(125, 211, 252, 0.25); }
-body[data-page] a[href="billing.html"].btn-outline:hover     { border-color: #6ee7b7; color: #6ee7b7; box-shadow: 0 0 14px rgba(110, 231, 183, 0.25); }
-body[data-page] a[href="sales.html"].btn-outline:hover       { border-color: #c4b5fd; color: #c4b5fd; box-shadow: 0 0 14px rgba(196, 181, 253, 0.25); }
-body[data-page] a[href="udhaar.html"].btn-outline:hover      { border-color: #fcd34d; color: #fcd34d; box-shadow: 0 0 14px rgba(252, 211, 77, 0.25); }
-body[data-page] a[href="expenses.html"].btn-outline:hover    { border-color: #fda4af; color: #fda4af; box-shadow: 0 0 14px rgba(253, 164, 175, 0.25); }
-body[data-page] a[href="day-summary.html"].btn-outline:hover { border-color: #5eead4; color: #5eead4; box-shadow: 0 0 14px rgba(94, 234, 212, 0.25); }
-body[data-page] a[href="analytics.html"].btn-outline:hover   { border-color: #93c5fd; color: #93c5fd; box-shadow: 0 0 14px rgba(147, 197, 253, 0.25); }
-body[data-page] a[href="offers.html"].btn-outline:hover      { border-color: #fdba74; color: #fdba74; box-shadow: 0 0 14px rgba(253, 186, 116, 0.25); }
-body[data-page] a[href="qr.html"].btn-outline:hover          { border-color: #bef264; color: #bef264; box-shadow: 0 0 14px rgba(190, 242, 100, 0.25); }
-body[data-page] a[href="sponsorship.html"].btn-outline:hover { border-color: #fde047; color: #fde047; box-shadow: 0 0 14px rgba(253, 224, 71, 0.25); }
-body[data-page] a[href="settings.html"].btn-outline:hover    { border-color: #e2e8f0; color: #e2e8f0; box-shadow: 0 0 14px rgba(226, 232, 240, 0.25); }
+/* Subtle unique tint on each owner nav pill & dashboard quick-action pill */
+body[data-page] a[href="products.html"].btn-outline:hover,
+.cb-dash a[href="products.html"].cb-btn:hover    { border-color: #7dd3fc; color: #7dd3fc; box-shadow: 0 0 16px rgba(125, 211, 252, 0.28); }
+body[data-page] a[href="billing.html"].btn-outline:hover,
+.cb-dash a[href="billing.html"].cb-btn:hover     { border-color: #6ee7b7; color: #6ee7b7; box-shadow: 0 0 16px rgba(110, 231, 183, 0.28); }
+body[data-page] a[href="sales.html"].btn-outline:hover,
+.cb-dash a[href="sales.html"].cb-btn:hover       { border-color: #c4b5fd; color: #c4b5fd; box-shadow: 0 0 16px rgba(196, 181, 253, 0.28); }
+body[data-page] a[href="udhaar.html"].btn-outline:hover,
+.cb-dash a[href="udhaar.html"].cb-btn:hover      { border-color: #fcd34d; color: #fcd34d; box-shadow: 0 0 16px rgba(252, 211, 77, 0.28); }
+body[data-page] a[href="expenses.html"].btn-outline:hover,
+.cb-dash a[href="expenses.html"].cb-btn:hover    { border-color: #fda4af; color: #fda4af; box-shadow: 0 0 16px rgba(253, 164, 175, 0.28); }
+body[data-page] a[href="day-summary.html"].btn-outline:hover,
+.cb-dash a[href="day-summary.html"].cb-btn:hover { border-color: #5eead4; color: #5eead4; box-shadow: 0 0 16px rgba(94, 234, 212, 0.28); }
+body[data-page] a[href="analytics.html"].btn-outline:hover,
+.cb-dash a[href="analytics.html"].cb-btn:hover   { border-color: #93c5fd; color: #93c5fd; box-shadow: 0 0 16px rgba(147, 197, 253, 0.28); }
+body[data-page] a[href="offers.html"].btn-outline:hover,
+.cb-dash a[href="offers.html"].cb-btn:hover      { border-color: #fdba74; color: #fdba74; box-shadow: 0 0 16px rgba(253, 186, 116, 0.28); }
+body[data-page] a[href="qr.html"].btn-outline:hover,
+.cb-dash a[href="qr.html"].cb-btn:hover          { border-color: #bef264; color: #bef264; box-shadow: 0 0 16px rgba(190, 242, 100, 0.28); }
+body[data-page] a[href="sponsorship.html"].btn-outline:hover,
+.cb-dash a[href="sponsorship.html"].cb-btn:hover { border-color: #fde047; color: #fde047; box-shadow: 0 0 16px rgba(253, 224, 71, 0.28); }
+body[data-page] a[href="settings.html"].btn-outline:hover,
+.cb-dash a[href="settings.html"].cb-btn:hover    { border-color: #e2e8f0; color: #e2e8f0; box-shadow: 0 0 16px rgba(226, 232, 240, 0.28); }
+
+.cb-dash a[href="billing.html"].cb-btn-ink {
+  background: linear-gradient(180deg, #a7f3d0 0%, #6ee7b7 100%);
+  color: #16282a;
+  border-color: #6ee7b7;
+  box-shadow: 0 0 20px rgba(110, 231, 183, 0.28), inset 0 1px 0 #ecfdf5;
+}
+
+.cb-dash a[href="billing.html"].cb-btn-ink:hover {
+  background: linear-gradient(180deg, #d1fae5 0%, #6ee7b7 100%);
+  color: #16282a;
+  box-shadow: 0 0 26px rgba(110, 231, 183, 0.4);
+}
 
 :root[data-theme="light"] body[data-page] h1,
 :root[data-theme="light"] body[data-page] .card-title,
