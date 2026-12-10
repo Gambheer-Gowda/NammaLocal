@@ -2334,16 +2334,21 @@ dialog.app-dialog::backdrop {
   color: #DFD6AE;
 }
 
-/* Sub-Square Cards for Owner Subsections — Dashboard Bento Box Style */
+/* Sub-Square Cards for Owner Subsections — matches Dashboard .cb-tile design */
 .nl-subsquare-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 1.25rem;
 }
 
-.nl-subsquare-card,
-body[data-page] .card {
+.nl-subsquare-card {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-block-size: 215px;
+  padding: 1.5rem;
   border-radius: 1rem;
   border: 1px solid rgba(223, 214, 174, 0.22);
   background: linear-gradient(145deg, rgba(30, 53, 56, 0.96) 0%, rgba(19, 36, 38, 0.98) 100%);
@@ -2352,17 +2357,7 @@ body[data-page] .card {
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-.nl-subsquare-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-block-size: 210px;
-  padding: 1.5rem;
-}
-
-.nl-subsquare-card::before,
-body[data-page] .card::before {
+.nl-subsquare-card::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -2370,8 +2365,7 @@ body[data-page] .card::before {
   pointer-events: none;
 }
 
-.nl-subsquare-card::after,
-body[data-page] .card::after {
+.nl-subsquare-card::after {
   content: "";
   position: absolute;
   left: 0;
@@ -2384,31 +2378,29 @@ body[data-page] .card::after {
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.nl-subsquare-card:nth-child(4n+1) { --tile-accent: #93c5fd; --tile-glow: rgba(147, 197, 253, 0.14); }
-.nl-subsquare-card:nth-child(4n+2) { --tile-accent: #86efac; --tile-glow: rgba(134, 239, 172, 0.14); }
-.nl-subsquare-card:nth-child(4n+3) { --tile-accent: #DFD6AE; --tile-glow: rgba(223, 214, 174, 0.18); }
-.nl-subsquare-card:nth-child(4n+4) { --tile-accent: #fca5a5; --tile-glow: rgba(252, 165, 165, 0.14); }
-
-.nl-subsquare-card:hover,
-body[data-page] .card:hover {
+.nl-subsquare-card:hover {
   transform: translateY(-4px);
   border-color: rgba(223, 214, 174, 0.48);
   box-shadow: 0 16px 36px rgba(10, 22, 24, 0.6), 0 0 20px rgba(223, 214, 174, 0.12);
 }
 
-.nl-subsquare-card:hover::after,
-body[data-page] .card:hover::after {
+.nl-subsquare-card:hover::after {
   transform: scaleX(1);
 }
+
+.nl-subsquare-card:nth-child(4n + 1) { --tile-accent: #93c5fd; --tile-glow: rgba(147, 197, 253, 0.14); }
+.nl-subsquare-card:nth-child(4n + 2) { --tile-accent: #86efac; --tile-glow: rgba(134, 239, 172, 0.14); }
+.nl-subsquare-card:nth-child(4n + 3) { --tile-accent: #DFD6AE; --tile-glow: rgba(223, 214, 174, 0.18); }
+.nl-subsquare-card:nth-child(4n + 4) { --tile-accent: #fca5a5; --tile-glow: rgba(252, 165, 165, 0.14); }
 
 .nl-subsquare-title {
   position: relative;
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.15rem;
+  font-weight: 700;
+  font-size: 1.08rem;
+  line-height: 1.45;
   color: #DFD6AE;
-  line-height: 1.35;
   word-break: break-word;
 }
 
@@ -2418,24 +2410,29 @@ body[data-page] .card:hover::after {
   gap: 0.5rem;
 }
 
-.nl-subsquare-actions .btn {
-  border-radius: 9999px;
-  padding: 0.35rem 0.85rem;
+.nl-subsquare-actions .btn,
+.nl-subsquare-actions a.btn {
   min-block-size: 34px;
-  font-size: 0.8rem;
-  background: rgba(223, 214, 174, 0.08);
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
   border: 1px solid rgba(223, 214, 174, 0.25);
+  background: rgba(223, 214, 174, 0.08);
   color: #DFD6AE;
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: none;
 }
 
-.nl-subsquare-actions .btn:hover:not(:disabled) {
+.nl-subsquare-actions .btn:hover:not(:disabled),
+.nl-subsquare-actions a.btn:hover {
   background: #DFD6AE;
   color: #274245;
   border-color: #DFD6AE;
+  transform: translateY(-1px);
+  box-shadow: none;
 }
 
-:root[data-theme="light"] .nl-subsquare-card,
-:root[data-theme="light"] body[data-page] .card {
+:root[data-theme="light"] .nl-subsquare-card {
   background: linear-gradient(145deg, #eae3c4 0%, #dfd6ae 100%);
   border-color: rgba(39, 66, 69, 0.25);
   box-shadow: 0 8px 24px rgba(39, 66, 69, 0.12);
@@ -2445,110 +2442,16 @@ body[data-page] .card:hover::after {
   color: #274245;
 }
 
-:root[data-theme="light"] .nl-subsquare-actions .btn {
+:root[data-theme="light"] .nl-subsquare-actions .btn,
+:root[data-theme="light"] .nl-subsquare-actions a.btn {
   background: rgba(39, 66, 69, 0.08);
   border-color: rgba(39, 66, 69, 0.25);
   color: #274245;
 }
 
-:root[data-theme="light"] .nl-subsquare-actions .btn:hover:not(:disabled) {
+:root[data-theme="light"] .nl-subsquare-actions .btn:hover:not(:disabled),
+:root[data-theme="light"] .nl-subsquare-actions a.btn:hover {
   background: #274245;
   color: #DFD6AE;
-}
-
-/* Unique Accent Theme per Owner Subsection (body[data-page="..."]) */
-body[data-page="products"]    { --page-accent: #7dd3fc; --page-glow: rgba(125, 211, 252, 0.16); }
-body[data-page="billing"]     { --page-accent: #6ee7b7; --page-glow: rgba(110, 231, 183, 0.16); }
-body[data-page="sales"]       { --page-accent: #c4b5fd; --page-glow: rgba(196, 181, 253, 0.16); }
-body[data-page="udhaar"]      { --page-accent: #fcd34d; --page-glow: rgba(252, 211, 77, 0.16); }
-body[data-page="expenses"]    { --page-accent: #fda4af; --page-glow: rgba(253, 164, 175, 0.16); }
-body[data-page="day-summary"] { --page-accent: #5eead4; --page-glow: rgba(94, 234, 212, 0.16); }
-body[data-page="analytics"]   { --page-accent: #93c5fd; --page-glow: rgba(147, 197, 253, 0.16); }
-body[data-page="offers"]      { --page-accent: #fdba74; --page-glow: rgba(253, 186, 116, 0.16); }
-body[data-page="qr"]          { --page-accent: #bef264; --page-glow: rgba(190, 242, 100, 0.16); }
-body[data-page="sponsorship"] { --page-accent: #fde047; --page-glow: rgba(253, 224, 71, 0.18); }
-body[data-page="settings"]    { --page-accent: #e2e8f0; --page-glow: rgba(226, 232, 240, 0.16); }
-
-body[data-page] {
-  --tile-accent: var(--page-accent, #DFD6AE);
-  --tile-glow: var(--page-glow, rgba(223, 214, 174, 0.14));
-}
-
-body[data-page] h1,
-body[data-page] .card-title,
-body[data-page] .nl-subsquare-title {
-  color: var(--page-accent, #DFD6AE);
-}
-
-body[data-page] #owner-nav .btn,
-body[data-page] #app > .actions-row:first-child .btn {
-  border-radius: 9999px;
-  padding: 0.48rem 1.05rem;
-  min-block-size: 40px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  gap: 0.45rem;
-  background: rgba(30, 53, 56, 0.78);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(223, 214, 174, 0.28);
-  color: #DFD6AE;
-  box-shadow: 0 2px 10px rgba(10, 22, 24, 0.35), inset 0 1px 0 rgba(223, 214, 174, 0.15);
-}
-
-body[data-page] .btn-primary,
-body[data-page] #owner-nav .btn-primary,
-body[data-page] #app > .actions-row:first-child .btn-primary {
-  background: var(--page-accent, #DFD6AE);
-  color: #16282a;
-  border-color: var(--page-accent, #DFD6AE);
-  box-shadow: 0 0 22px var(--page-glow, rgba(223, 214, 174, 0.28)), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-
-body[data-page] .nl-subsquare-actions .btn:hover:not(:disabled) {
-  background: var(--page-accent, #DFD6AE);
-  color: #16282a;
-  border-color: var(--page-accent, #DFD6AE);
-}
-
-/* Subtle unique tint on each owner nav pill & dashboard quick-action pill */
-body[data-page] a[href="products.html"].btn-outline:hover,
-.cb-dash a[href="products.html"].cb-btn:hover    { border-color: #7dd3fc; color: #7dd3fc; box-shadow: 0 0 16px rgba(125, 211, 252, 0.28); }
-body[data-page] a[href="billing.html"].btn-outline:hover,
-.cb-dash a[href="billing.html"].cb-btn:hover     { border-color: #6ee7b7; color: #6ee7b7; box-shadow: 0 0 16px rgba(110, 231, 183, 0.28); }
-body[data-page] a[href="sales.html"].btn-outline:hover,
-.cb-dash a[href="sales.html"].cb-btn:hover       { border-color: #c4b5fd; color: #c4b5fd; box-shadow: 0 0 16px rgba(196, 181, 253, 0.28); }
-body[data-page] a[href="udhaar.html"].btn-outline:hover,
-.cb-dash a[href="udhaar.html"].cb-btn:hover      { border-color: #fcd34d; color: #fcd34d; box-shadow: 0 0 16px rgba(252, 211, 77, 0.28); }
-body[data-page] a[href="expenses.html"].btn-outline:hover,
-.cb-dash a[href="expenses.html"].cb-btn:hover    { border-color: #fda4af; color: #fda4af; box-shadow: 0 0 16px rgba(253, 164, 175, 0.28); }
-body[data-page] a[href="day-summary.html"].btn-outline:hover,
-.cb-dash a[href="day-summary.html"].cb-btn:hover { border-color: #5eead4; color: #5eead4; box-shadow: 0 0 16px rgba(94, 234, 212, 0.28); }
-body[data-page] a[href="analytics.html"].btn-outline:hover,
-.cb-dash a[href="analytics.html"].cb-btn:hover   { border-color: #93c5fd; color: #93c5fd; box-shadow: 0 0 16px rgba(147, 197, 253, 0.28); }
-body[data-page] a[href="offers.html"].btn-outline:hover,
-.cb-dash a[href="offers.html"].cb-btn:hover      { border-color: #fdba74; color: #fdba74; box-shadow: 0 0 16px rgba(253, 186, 116, 0.28); }
-body[data-page] a[href="qr.html"].btn-outline:hover,
-.cb-dash a[href="qr.html"].cb-btn:hover          { border-color: #bef264; color: #bef264; box-shadow: 0 0 16px rgba(190, 242, 100, 0.28); }
-body[data-page] a[href="sponsorship.html"].btn-outline:hover,
-.cb-dash a[href="sponsorship.html"].cb-btn:hover { border-color: #fde047; color: #fde047; box-shadow: 0 0 16px rgba(253, 224, 71, 0.28); }
-body[data-page] a[href="settings.html"].btn-outline:hover,
-.cb-dash a[href="settings.html"].cb-btn:hover    { border-color: #e2e8f0; color: #e2e8f0; box-shadow: 0 0 16px rgba(226, 232, 240, 0.28); }
-
-.cb-dash a[href="billing.html"].cb-btn-ink {
-  background: linear-gradient(180deg, #a7f3d0 0%, #6ee7b7 100%);
-  color: #16282a;
-  border-color: #6ee7b7;
-  box-shadow: 0 0 20px rgba(110, 231, 183, 0.28), inset 0 1px 0 #ecfdf5;
-}
-
-.cb-dash a[href="billing.html"].cb-btn-ink:hover {
-  background: linear-gradient(180deg, #d1fae5 0%, #6ee7b7 100%);
-  color: #16282a;
-  box-shadow: 0 0 26px rgba(110, 231, 183, 0.4);
-}
-
-:root[data-theme="light"] body[data-page] h1,
-:root[data-theme="light"] body[data-page] .card-title,
-:root[data-theme="light"] body[data-page] .nl-subsquare-title {
-  color: #274245;
+  border-color: #274245;
 }
