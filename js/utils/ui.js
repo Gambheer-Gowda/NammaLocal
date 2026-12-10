@@ -415,8 +415,13 @@ function initAssistantWidget(auth) {
   fab.className = 'nl-ai-fab';
   fab.setAttribute('aria-expanded', 'false');
   fab.setAttribute('aria-controls', 'nl-ai-panel');
-  fab.setAttribute('data-i18n', 'aiAssistant.button');
-  fab.textContent = t('aiAssistant.button', 'ನಮ್ಮ Ai');
+  const fabDot = document.createElement('span');
+  fabDot.className = 'nl-ai-fab-dot';
+  fabDot.setAttribute('aria-hidden', 'true');
+  const fabLabel = document.createElement('span');
+  fabLabel.setAttribute('data-i18n', 'aiAssistant.button');
+  fabLabel.textContent = t('aiAssistant.button', 'ನಮ್ಮ Ai');
+  fab.append(fabDot, fabLabel);
 
   const toggle = (open) => {
     const next = typeof open === 'boolean' ? open : panel.hidden;

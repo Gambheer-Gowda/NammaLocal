@@ -1053,18 +1053,78 @@ dialog.app-dialog::backdrop {
 }
 
 .nl-ai-fab {
-  min-block-size: 46px;
-  padding: 0.65rem 1.15rem;
-  border: 1px solid rgba(223, 214, 174, 0.8);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #eae3c4 0%, #DFD6AE 100%);
-  color: #274245;
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 48px;
+  padding: 0.7rem 1.25rem;
+  border: 1.5px solid rgba(223, 214, 174, 0.85);
+  border-radius: 20px 20px 4px 20px;
+  background: linear-gradient(135deg, #f3edd6 0%, #DFD6AE 55%, #c8be94 100%);
+  color: #1c3133;
   font: inherit;
   font-weight: 800;
   font-size: var(--text-sm);
+  letter-spacing: 0.02em;
   cursor: pointer;
-  box-shadow: 0 0 22px rgba(223, 214, 174, 0.3), inset 0 1px 0 #f8f4e2;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow:
+    0 8px 24px rgba(10, 22, 24, 0.5),
+    0 0 22px rgba(223, 214, 174, 0.32),
+    inset 0 1px 0 #ffffff;
+  transition:
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.28s ease,
+    border-radius 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.28s ease;
+}
+
+.nl-ai-fab::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -75%;
+  inline-size: 50%;
+  block-size: 200%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  transform: rotate(24deg);
+  transition: left 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.nl-ai-fab:hover {
+  transform: translateY(-4px) scale(1.04);
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #ffffff 0%, #eae3c4 60%, #DFD6AE 100%);
+  box-shadow:
+    0 14px 32px rgba(10, 22, 24, 0.6),
+    0 0 34px rgba(223, 214, 174, 0.58),
+    inset 0 1px 0 #ffffff;
+}
+
+.nl-ai-fab:hover::after {
+  left: 135%;
+}
+
+.nl-ai-fab:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+.nl-ai-fab-dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 9999px;
+  background-color: #274245;
+  box-shadow: 0 0 0 0 rgba(39, 66, 69, 0.45);
+  animation: nl-fab-ping 2.2s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes nl-fab-ping {
+  0% { box-shadow: 0 0 0 0 rgba(39, 66, 69, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(39, 66, 69, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(39, 66, 69, 0); }
 }
 
 .nl-ai-fab:hover {
