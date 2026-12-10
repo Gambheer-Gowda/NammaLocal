@@ -2333,3 +2333,43 @@ dialog.app-dialog::backdrop {
   background: #274245;
   color: #DFD6AE;
 }
+
+/* Sub-Square Cards for Owner Subsections (Products, Sales, Udhaar, Expenses, Offers, Day Summary) */
+.nl-subsquare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--space-4);
+}
+
+.nl-subsquare-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-block-size: 205px;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  background: linear-gradient(150deg, var(--color-surface) 0%, var(--color-bg) 100%);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nl-subsquare-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.nl-subsquare-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.98rem;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.nl-subsquare-actions {
+  margin-top: auto;
+  gap: 0.5rem;
+}

@@ -48,8 +48,14 @@ function button(key, action) {
 }
 
 function row(text, ...actions) {
-  const card = el('div', null, 'card');
-  card.append(el('p', text), ...actions);
+  const card = el('div', null, 'card nl-subsquare-card');
+  const title = el('p', text, 'nl-subsquare-title');
+  card.append(title);
+  if (actions.length) {
+    const actRow = el('div', null, 'actions-row nl-subsquare-actions');
+    actRow.append(...actions);
+    card.append(actRow);
+  }
   return card;
 }
 
@@ -561,7 +567,7 @@ const views = {
   async 'day-summary'() {
     const from = field('from', 'date'), to = field('to', 'date');
     from.input.value = to.input.value = today();
-    const out = el('div');
+    const out = el('div', null, 'nl-subsquare-grid');
     const show = async () => {
       const start = new Date(`${from.input.value}T00:00:00+05:30`), end = new Date(`${to.input.value}T23:59:59.999+05:30`);
       const inRange = (x) => new Date(x.created_at) >= start && new Date(x.created_at) <= end;
@@ -598,17 +604,28 @@ async function draw() {
   const content = shop ? await views[page]() : [el('p', L('noShop'))];
   const stack = el('div', null, 'cards-stack');
   let formBox = null;
+  let itemGrid = null;
+  const flushForm = () => { if (formBox) { stack.append(formBox); formBox = null; } };
+  const flushGrid = () => { if (itemGrid) { stack.append(itemGrid); itemGrid = null; } };
   for (const node of content) {
-    const isBlock = node.tagName === 'DIALOG' || node.classList?.contains('card') || node.classList?.contains('cards-stack');
-    if (isBlock) {
-      if (formBox) { stack.append(formBox); formBox = null; }
+    const isRowCard = node.classList?.contains('nl-subsquare-card');
+    const isBlock = node.tagName === 'DIALOG' || node.classList?.contains('card') || node.classList?.contains('cards-stack') || node.classList?.contains('nl-subsquare-grid');
+    if (isRowCard) {
+      flushForm();
+      if (!itemGrid) itemGrid = el('div', null, 'nl-subsquare-grid');
+      itemGrid.append(node);
+    } else if (isBlock) {
+      flushForm();
+      flushGrid();
       stack.append(node);
     } else {
+      flushGrid();
       if (!formBox) formBox = el('div', null, 'card');
       formBox.append(node);
     }
   }
-  if (formBox) stack.append(formBox);
+  flushForm();
+  flushGrid();
   root.replaceChildren(nav, el('h1', L(page)), stack);
 }
 
