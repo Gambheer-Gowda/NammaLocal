@@ -2093,3 +2093,243 @@ dialog.app-dialog::backdrop {
   border-color: rgba(39, 66, 69, 0.5);
   box-shadow: 0 4px 12px rgba(39, 66, 69, 0.16);
 }
+
+/* Owner Dashboard Bento Tiles & Rich Action Controls */
+.cb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-block-size: 40px;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(223, 214, 174, 0.28);
+  background: rgba(30, 53, 56, 0.78);
+  backdrop-filter: blur(10px);
+  color: #DFD6AE;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(10, 22, 24, 0.35), inset 0 1px 0 rgba(223, 214, 174, 0.15);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.cb-btn svg {
+  inline-size: 16px;
+  block-size: 16px;
+  flex-shrink: 0;
+}
+
+.cb-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(47, 78, 82, 0.9);
+  border-color: rgba(223, 214, 174, 0.55);
+  box-shadow: 0 0 18px rgba(223, 214, 174, 0.22), inset 0 1px 0 rgba(223, 214, 174, 0.25);
+  text-decoration: none;
+}
+
+.cb-btn-ink {
+  background: linear-gradient(180deg, #eae3c4 0%, #DFD6AE 100%);
+  color: #274245;
+  border-color: #DFD6AE;
+  box-shadow: 0 0 20px rgba(223, 214, 174, 0.25), inset 0 1px 0 #f8f4e2;
+}
+
+.cb-btn-ink:hover {
+  background: linear-gradient(180deg, #f5f0da 0%, #DFD6AE 100%);
+  color: #1c3133;
+  box-shadow: 0 0 26px rgba(223, 214, 174, 0.36);
+}
+
+.cb-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.25rem;
+  margin-block-end: 1.75rem;
+}
+
+.cb-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(223, 214, 174, 0.22);
+  background: linear-gradient(145deg, rgba(30, 53, 56, 0.96) 0%, rgba(19, 36, 38, 0.98) 100%);
+  box-shadow: 0 10px 28px rgba(10, 22, 24, 0.45), inset 0 1px 0 rgba(223, 214, 174, 0.14);
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cb-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 90% 10%, var(--tile-glow, rgba(223, 214, 174, 0.14)), transparent 58%);
+  pointer-events: none;
+}
+
+.cb-tile::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  block-size: 2px;
+  background: linear-gradient(90deg, var(--tile-accent, #DFD6AE), transparent);
+  transform: scaleX(0.35);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cb-tile:hover {
+  transform: translateY(-4px);
+  border-color: rgba(223, 214, 174, 0.48);
+  box-shadow: 0 16px 36px rgba(10, 22, 24, 0.6), 0 0 20px rgba(223, 214, 174, 0.12);
+}
+
+.cb-tile:hover::after {
+  transform: scaleX(1);
+}
+
+.cb-sky { --tile-accent: #93c5fd; --tile-glow: rgba(147, 197, 253, 0.14); }
+.cb-mint { --tile-accent: #86efac; --tile-glow: rgba(134, 239, 172, 0.14); }
+.cb-lemon { --tile-accent: #DFD6AE; --tile-glow: rgba(223, 214, 174, 0.18); }
+.cb-coral { --tile-accent: #fca5a5; --tile-glow: rgba(252, 165, 165, 0.14); }
+
+.cb-tile-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c8be94;
+}
+
+.cb-tile-head svg {
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+  background: rgba(223, 214, 174, 0.1);
+  border: 1px solid rgba(223, 214, 174, 0.24);
+  color: var(--tile-accent, #DFD6AE);
+  flex-shrink: 0;
+}
+
+.cb-tile-value {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #DFD6AE;
+  line-height: 1.2;
+}
+
+.cb-tile-desc {
+  position: relative;
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #c8be94;
+  flex: 1;
+}
+
+.cb-tile-foot {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+}
+
+.cb-tile-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.8rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(223, 214, 174, 0.25);
+  background: rgba(223, 214, 174, 0.08);
+  color: #DFD6AE;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.cb-tile-link:hover {
+  background: #DFD6AE;
+  color: #274245;
+  border-color: #DFD6AE;
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.cb-split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+
+.cb-ocean,
+.cb-pane {
+  position: relative;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(223, 214, 174, 0.22);
+  background: linear-gradient(160deg, #1e3538 0%, #172a2d 100%);
+  box-shadow: var(--shadow-md);
+}
+
+:root[data-theme="light"] .cb-btn {
+  background: linear-gradient(180deg, #eae3c4 0%, #d2c89c 100%);
+  color: #274245;
+  border-color: rgba(39, 66, 69, 0.28);
+  box-shadow: 0 2px 8px rgba(39, 66, 69, 0.12);
+}
+
+:root[data-theme="light"] .cb-btn-ink {
+  background: linear-gradient(180deg, #274245 0%, #1c3133 100%);
+  color: #DFD6AE;
+  border-color: #274245;
+}
+
+:root[data-theme="light"] .cb-tile,
+:root[data-theme="light"] .cb-ocean,
+:root[data-theme="light"] .cb-pane {
+  background: linear-gradient(145deg, #eae3c4 0%, #dfd6ae 100%);
+  border-color: rgba(39, 66, 69, 0.25);
+  box-shadow: 0 8px 24px rgba(39, 66, 69, 0.12);
+}
+
+:root[data-theme="light"] .cb-tile-head,
+:root[data-theme="light"] .cb-tile-desc {
+  color: #3d5d61;
+}
+
+:root[data-theme="light"] .cb-tile-value {
+  color: #274245;
+}
+
+:root[data-theme="light"] .cb-tile-head svg {
+  background: #274245;
+  color: #DFD6AE;
+  border-color: #274245;
+}
+
+:root[data-theme="light"] .cb-tile-link {
+  background: rgba(39, 66, 69, 0.08);
+  border-color: rgba(39, 66, 69, 0.25);
+  color: #274245;
+}
+
+:root[data-theme="light"] .cb-tile-link:hover {
+  background: #274245;
+  color: #DFD6AE;
+}
