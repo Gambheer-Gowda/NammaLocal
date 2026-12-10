@@ -1029,6 +1029,11 @@ dialog.app-dialog::backdrop {
   }
 }
 
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
 @media print {
   * {
     -webkit-print-color-adjust: exact !important;
@@ -1045,23 +1050,23 @@ dialog.app-dialog::backdrop {
     color: var(--color-text) !important;
   }
   .page-main {
-    padding-block: 0.75rem !important;
+    padding-block: 0.5rem !important;
   }
   .container {
     max-inline-size: 100% !important;
-    padding-inline: 0.5rem !important;
+    padding-inline: 0 !important;
   }
   .stats-grid {
     display: grid !important;
     grid-template-columns: repeat(3, 1fr) !important;
-    gap: 0.75rem !important;
-    margin-block-end: 1rem !important;
+    gap: 0.65rem !important;
+    margin-block-end: 0.85rem !important;
   }
   .form-grid {
-    display: grid !important;
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 0.75rem !important;
-    align-items: start !important;
+    display: block !important;
+  }
+  .form-grid > .card {
+    margin-block-end: 0.85rem !important;
   }
   .card,
   .stat-card,
@@ -1070,10 +1075,14 @@ dialog.app-dialog::backdrop {
   .nl-qr-box {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+    overflow: hidden !important;
   }
   canvas {
+    display: block !important;
+    inline-size: 100% !important;
     max-inline-size: 100% !important;
-    block-size: auto !important;
+    max-block-size: 240px !important;
+    object-fit: contain !important;
   }
 }
 

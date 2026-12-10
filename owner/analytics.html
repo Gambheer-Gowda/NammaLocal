@@ -180,7 +180,15 @@
         toInput.value = todayStr;
 
         applyBtn.addEventListener('click', loadAnalytics);
-        document.getElementById('print-analytics-btn').addEventListener('click', () => window.print());
+        document.getElementById('print-analytics-btn').addEventListener('click', () => {
+          salesChart?.resize();
+          expenseChart?.resize();
+          window.print();
+        });
+        window.addEventListener('beforeprint', () => {
+          salesChart?.resize();
+          expenseChart?.resize();
+        });
         document.addEventListener('languagechange', () => {
           renderOwnerNav();
           if (lastData) renderAnalytics(lastData);
