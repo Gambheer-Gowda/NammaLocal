@@ -2768,3 +2768,68 @@ dialog.app-dialog::backdrop {
   color: #DFD6AE !important;
   border-color: #274245 !important;
 }
+
+/* Sales History Structured Table */
+.nl-sales-table-wrap {
+  inline-size: 100%;
+  overflow-x: auto;
+  border-radius: 1rem;
+  border: 1.5px solid rgba(223, 214, 174, 0.28);
+  background: linear-gradient(155deg, rgba(30, 53, 56, 0.96) 0%, rgba(19, 36, 38, 0.98) 100%);
+  box-shadow: 0 10px 28px rgba(10, 22, 24, 0.45);
+}
+
+.nl-sales-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.nl-sales-table thead th {
+  padding: 0.9rem 1rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #DFD6AE;
+  background: rgba(223, 214, 174, 0.1);
+  border-bottom: 1.5px solid rgba(223, 214, 174, 0.24);
+  white-space: nowrap;
+}
+
+.nl-sales-table tbody td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(223, 214, 174, 0.12);
+  color: #f3edd6;
+  vertical-align: middle;
+}
+
+.nl-sales-table tbody tr:nth-child(even) {
+  background: rgba(223, 214, 174, 0.05);
+}
+
+.nl-sales-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+:root[data-theme="light"] .nl-sales-table-wrap {
+  background: #ffffff;
+  border-color: #274245;
+  box-shadow: 4px 4px 0 rgba(39, 66, 69, 0.25);
+}
+
+:root[data-theme="light"] .nl-sales-table thead th {
+  background: #eae3c4;
+  color: #274245;
+  border-bottom-color: rgba(39, 66, 69, 0.28);
+}
+
+:root[data-theme="light"] .nl-sales-table tbody td {
+  color: #274245;
+  border-bottom-color: rgba(39, 66, 69, 0.14);
+}
+
+:root[data-theme="light"] .nl-sales-table tbody tr:nth-child(even) {
+  background: rgba(223, 214, 174, 0.35);
+}

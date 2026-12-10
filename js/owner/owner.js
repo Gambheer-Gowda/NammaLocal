@@ -362,19 +362,57 @@ const views = {
         });
 
       countEl.textContent = `${L('matchingBills')}: ${filtered.length}`;
-      resultsEl.replaceChildren(...list(filtered.map((b) => {
+      if (!filtered.length) {
+        resultsEl.replaceChildren(el('p', L('empty')));
+        return;
+      }
+
+      const wrap = el('div', null, 'nl-sales-table-wrap');
+      const table = el('table', null, 'nl-sales-table');
+      const thead = document.createElement('thead');
+      const headRow = document.createElement('tr');
+      for (const col of [L('billNumber') !== 'shop.billNumber' ? L('billNumber') : 'BILL NO.', L('date') !== 'shop.date' ? L('date') : 'DATE', L('customer') !== 'shop.customer' ? L('customer') : 'UDHAAR CUSTOMER', L('payment') !== 'shop.payment' ? L('payment') : 'PAYMENT', L('total') !== 'shop.total' ? L('total') : 'TOTAL', L('details') !== 'shop.details' ? L('details') : 'DETAILS']) {
+        headRow.append(el('th', col));
+      }
+      thead.append(headRow);
+
+      const tbody = document.createElement('tbody');
+      for (const b of filtered) {
+        const tr = document.createElement('tr');
+        const tdBill = document.createElement('td');
+        const billNum = el('strong', b.bill_number);
+        const statusBadge = el('span', String(L(b.status) || b.status).toUpperCase(), `badge ${b.status === 'completed' ? 'badge-approved' : 'badge-rejected'}`);
+        statusBadge.style.marginLeft = '0.5rem';
+        tdBill.append(billNum, statusBadge);
+
+        const tdDate = el('td', new Date(b.created_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }));
         const cust = b.credit_entries?.[0]?.credit_customers;
-        const custLabel = cust ? ` | ${cust.name}${cust.phone ? ` (${cust.phone})` : ''}` : '';
+        const tdCust = el('td', cust ? `${cust.name}${cust.phone ? ` (${cust.phone})` : ''}` : '-');
+        const tdPay = el('td', L(b.payment_type));
+        const tdTotal = el('td', money(b.total_amount));
+        tdTotal.style.fontWeight = '700';
+
+        const tdActions = document.createElement('td');
+        const actRow = el('div', null, 'actions-row');
+        actRow.style.marginTop = '0';
         const printLink = el('a', L('printBill'), 'btn btn-outline btn-sm');
         printLink.href = `bill.html?id=${encodeURIComponent(b.id)}`;
-        return row(
-          `${b.bill_number} | ${new Date(b.created_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })} | ${money(b.total_amount)} | ${L(b.payment_type)} | ${L(b.status)}${custLabel} | ${b.bill_items.map((i) => `${i.item_name} x ${i.quantity}`).join(', ')}`,
-          printLink,
-          ...(b.status === 'completed' ? [button('cancel', async () => {
+        actRow.append(printLink);
+        if (b.status === 'completed') {
+          const cancelBtn = button('cancel', async () => {
             if (confirm(L('confirm'))) { await run(db.rpc('cancel_bill', { bill_id: b.id })); await draw(); }
-          })] : [])
-        );
-      })));
+          });
+          cancelBtn.className = 'btn btn-danger btn-sm';
+          actRow.append(cancelBtn);
+        }
+        tdActions.append(actRow);
+
+        tr.append(tdBill, tdDate, tdCust, tdPay, tdTotal, tdActions);
+        tbody.append(tr);
+      }
+      table.append(thead, tbody);
+      wrap.append(table);
+      resultsEl.replaceChildren(wrap);
     };
 
     search.input.oninput = renderSales;
