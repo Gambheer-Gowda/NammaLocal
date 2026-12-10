@@ -85,22 +85,40 @@ const views = {
     if (shop.status !== 'approved') return [el('p', L('needApproval'))];
     const url = new URL(`../business.html?id=${shop.id}`, location.href).href;
     const box = el('section', null, 'card nl-qr-box');
+    const brandPill = el('span', t('app.name', 'ನಮ್ಮ Local').toUpperCase(), 'nl-qr-brand');
     const title = el('h2', shop.name, 'nl-qr-title');
+    const loc = el('p', shop.locality || '', 'nl-qr-locality');
     const frame = el('div', null, 'nl-qr-frame');
     new QRCode(frame, { text: url, width: 220, height: 220 });
+    const hint = el('p', L('qrHint') !== 'shop.qrHint' ? L('qrHint') : 'Scan this QR code to view our shop, products, offers & WhatsApp contact.', 'nl-qr-hint');
     const linkText = el('p', url, 'nl-qr-url');
     const actions = el('div', null, 'actions-row nl-subsquare-actions');
     actions.style.justifyContent = 'center';
-    actions.append(
-      button('download', async () => {
-        const a = el('a');
-        a.href = frame.querySelector('canvas').toDataURL('image/png');
-        a.download = 'shop-qr.png';
-        a.click();
-      }),
-      button('print', async () => window.print()),
-    );
-    box.append(title, frame, linkText, actions);
+
+    const copyBtn = el('button', L('copyLink') !== 'shop.copyLink' ? L('copyLink') : 'Copy link', 'btn btn-outline btn-sm');
+    copyBtn.type = 'button';
+    copyBtn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = L('copied') !== 'shop.copied' ? L('copied') : 'Copied!';
+        setTimeout(() => { copyBtn.textContent = orig; }, 1600);
+      } catch {
+        prompt(L('copyLink') !== 'shop.copyLink' ? L('copyLink') : 'Copy link', url);
+      }
+    };
+
+    const dlBtn = button('download', async () => {
+      const a = el('a');
+      a.href = frame.querySelector('canvas').toDataURL('image/png');
+      a.download = 'shop-qr.png';
+      a.click();
+    });
+    const printBtn = button('print', async () => window.print());
+    printBtn.className = 'btn btn-primary btn-sm nl-qr-print-btn';
+
+    actions.append(copyBtn, dlBtn, printBtn);
+    box.append(brandPill, title, ...(shop.locality ? [loc] : []), frame, hint, linkText, actions);
     return [box];
   },
 

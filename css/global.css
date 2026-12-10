@@ -2588,54 +2588,104 @@ dialog.app-dialog::backdrop {
   box-shadow: 0 4px 14px rgba(39, 66, 69, 0.25), inset 0 1px 0 rgba(223, 214, 174, 0.18);
 }
 
-/* Shop QR Centered Bento Box */
+/* Shop QR Centered Standee Box */
 .nl-qr-box {
   position: relative;
-  inline-size: min(100%, 400px);
+  inline-size: min(100%, 420px);
   margin-inline: auto;
-  padding: 1.75rem;
+  padding: 2rem 1.75rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 1rem;
-  border-radius: 1.25rem;
-  border: 1px solid rgba(223, 214, 174, 0.26);
-  background: linear-gradient(145deg, rgba(30, 53, 56, 0.96) 0%, rgba(19, 36, 38, 0.98) 100%);
-  box-shadow: 0 14px 36px rgba(10, 22, 24, 0.5), inset 0 1px 0 rgba(223, 214, 174, 0.16);
+  gap: 0.75rem;
+  border-radius: 1rem;
+  border: 2px solid #DFD6AE;
+  background: linear-gradient(155deg, #1e3538 0%, #15282a 100%);
+  box-shadow: 6px 6px 0 rgba(10, 22, 24, 0.75), 0 16px 36px rgba(10, 22, 24, 0.45);
+}
+
+.nl-qr-brand {
+  display: inline-block;
+  padding: 0.28rem 0.85rem;
+  border-radius: 0.45rem;
+  border: 1.5px solid rgba(223, 214, 174, 0.65);
+  background: rgba(223, 214, 174, 0.14);
+  color: #DFD6AE;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
 }
 
 .nl-qr-title {
-  margin: 0;
+  margin: 0.2rem 0 0;
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.2;
   color: #DFD6AE;
+}
+
+.nl-qr-locality {
+  margin: 0 0 0.35rem;
+  font-size: 0.92rem;
+  color: #c8be94;
 }
 
 .nl-qr-frame {
   display: inline-flex;
-  padding: 0.9rem;
+  padding: 1rem;
   background: #ffffff;
-  border-radius: 0.85rem;
+  border: 2px solid #0a0a0a;
+  border-radius: 0.75rem;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
 }
 
+.nl-qr-hint {
+  margin: 0.35rem 0 0;
+  max-inline-size: 30ch;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #f3edd6;
+}
+
 .nl-qr-url {
-  margin: 0;
-  font-size: 0.78rem;
+  margin: 0 0 0.4rem;
+  font-size: 0.74rem;
   color: #c8be94;
   word-break: break-all;
 }
 
-:root[data-theme="light"] .nl-qr-box {
-  background: linear-gradient(145deg, #eae3c4 0%, #dfd6ae 100%);
-  border-color: rgba(39, 66, 69, 0.25);
+.nl-qr-box .nl-qr-print-btn {
+  background: linear-gradient(180deg, #eae3c4 0%, #DFD6AE 100%) !important;
+  color: #1c3133 !important;
+  border-color: #DFD6AE !important;
 }
 
-:root[data-theme="light"] .nl-qr-title {
+:root[data-theme="light"] .nl-qr-box {
+  background: #eae3c4;
+  border-color: #274245;
+  box-shadow: 6px 6px 0 #274245;
+}
+
+:root[data-theme="light"] .nl-qr-brand {
+  border-color: #274245;
+  background: rgba(39, 66, 69, 0.1);
   color: #274245;
 }
 
+:root[data-theme="light"] .nl-qr-title,
+:root[data-theme="light"] .nl-qr-hint {
+  color: #274245;
+}
+
+:root[data-theme="light"] .nl-qr-locality,
 :root[data-theme="light"] .nl-qr-url {
   color: #3d5d61;
+}
+
+:root[data-theme="light"] .nl-qr-box .nl-qr-print-btn {
+  background: #274245 !important;
+  color: #DFD6AE !important;
+  border-color: #274245 !important;
 }
