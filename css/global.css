@@ -2531,6 +2531,18 @@ dialog.app-dialog::backdrop {
   word-break: break-word;
 }
 
+.nl-subsquare-card img {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 140px;
+  object-fit: contain;
+  padding: 0.35rem;
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(223, 214, 174, 0.16);
+}
+
 .nl-subsquare-actions {
   position: relative;
   margin-top: auto;

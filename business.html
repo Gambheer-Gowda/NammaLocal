@@ -61,10 +61,6 @@
             const img = el('img');
             img.src = p.image_url;
             img.alt = p.name;
-            img.style.width = '100%';
-            img.style.height = '130px';
-            img.style.objectFit = 'cover';
-            img.style.borderRadius = '8px';
             item.append(img);
           }
           const title = el('h3', p.name, 'nl-subsquare-title');
