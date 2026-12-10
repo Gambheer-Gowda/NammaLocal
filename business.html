@@ -67,9 +67,12 @@
     function render() {
       box.replaceChildren();
       if (!s) { box.textContent = t(error ? 'explore.error' : 'explore.empty'); return; }
-      if (s.image_url) {
+      const shopImgUrl = s.image_url
+        ? s.image_url.replace('shop-electronics.svg', 'shop-electronics.jpg')
+        : (s.categories?.name === 'Grocery & Kirana' ? '/assets/demo/shop-kirana.jpg' : null);
+      if (shopImgUrl) {
         const img = el('img');
-        img.src = s.image_url.replace('shop-electronics.svg', 'shop-electronics.jpg'); img.alt = s.name;
+        img.src = shopImgUrl; img.alt = s.name;
         img.onerror = () => { img.onerror = null; img.src = 'assets/placeholder-shop.svg'; };
         img.style.maxWidth = '100%'; img.style.maxHeight = '320px'; img.style.objectFit = 'cover'; img.style.borderRadius = '16px'; img.style.marginBottom = '16px';
         box.append(img);
