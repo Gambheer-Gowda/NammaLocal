@@ -615,7 +615,12 @@ const views = {
       ].map(([key, value]) => row(`${L(key)}: ${value}`)));
     };
     await show();
-    return [from.wrap, to.wrap, button('show', show), out];
+    const actions = el('div', null, 'actions-row');
+    const showBtn = button('show', show);
+    showBtn.className = 'btn btn-primary btn-sm';
+    const printBtn = button('print', async () => window.print());
+    actions.append(showBtn, printBtn);
+    return [from.wrap, to.wrap, actions, out];
   },
 };
 

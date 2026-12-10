@@ -1031,7 +1031,8 @@ dialog.app-dialog::backdrop {
 
 @media print {
   .site-header,
-  .nl-ai-widget {
+  .nl-ai-widget,
+  .nl-owner-nav {
     display: none !important;
   }
   body {
