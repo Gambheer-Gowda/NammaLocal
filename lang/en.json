@@ -499,8 +499,8 @@
     "localInsightNote": "Smart local insights (add a Gemini API key in Settings for AI-powered advice)"
   },
   "aiAssistant": {
-    "button": "AI Help",
-    "title": "NammaLocal AI Guide",
+    "button": "Namma Ai",
+    "title": "Namma Ai",
     "close": "Close",
     "greeting": "Hi! Ask me how any feature on NammaLocal works — billing, udhaar, shop registration, QR codes, or enquiries.",
     "placeholder": "Ask about any website feature...",
