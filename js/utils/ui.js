@@ -311,14 +311,14 @@ function initAssistantWidget(auth) {
   const panel = document.createElement('section');
   panel.id = 'nl-ai-panel';
   panel.className = 'nl-ai-panel';
-  panel.setAttribute('aria-label', t('aiAssistant.title', 'Namma Ai'));
+  panel.setAttribute('aria-label', t('aiAssistant.title', 'ನಮ್ಮ Ai'));
   panel.hidden = true;
 
   const head = document.createElement('div');
   head.className = 'nl-ai-head';
   const title = document.createElement('strong');
   title.setAttribute('data-i18n', 'aiAssistant.title');
-  title.textContent = t('aiAssistant.title', 'Namma Ai');
+  title.textContent = t('aiAssistant.title', 'ನಮ್ಮ Ai');
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.className = 'nl-ai-close';
@@ -416,7 +416,7 @@ function initAssistantWidget(auth) {
   fab.setAttribute('aria-expanded', 'false');
   fab.setAttribute('aria-controls', 'nl-ai-panel');
   fab.setAttribute('data-i18n', 'aiAssistant.button');
-  fab.textContent = t('aiAssistant.button', 'Namma Ai');
+  fab.textContent = t('aiAssistant.button', 'ನಮ್ಮ Ai');
 
   const toggle = (open) => {
     const next = typeof open === 'boolean' ? open : panel.hidden;
