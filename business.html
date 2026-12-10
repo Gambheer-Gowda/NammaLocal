@@ -54,26 +54,30 @@
       if (!activeProducts.length) {
         catCard.append(el('p', t('explore.none')));
       } else {
+        const prodGrid = el('div', null, 'nl-subsquare-grid');
         for (const p of activeProducts) {
-          const item = el('div', null, 'detail-item');
-          item.style.display = 'flex';
-          item.style.flexDirection = 'row';
-          item.style.alignItems = 'center';
-          item.style.gap = '12px';
+          const item = el('article', null, 'nl-subsquare-card');
           if (p.image_url) {
             const img = el('img');
             img.src = p.image_url;
             img.alt = p.name;
-            img.style.width = '64px';
-            img.style.height = '64px';
+            img.style.width = '100%';
+            img.style.height = '130px';
             img.style.objectFit = 'cover';
-            img.style.flexShrink = '0';
             img.style.borderRadius = '8px';
             item.append(img);
           }
-          item.append(el('span', `${p.name}: ₹${p.price} (${p.availability})`));
-          catCard.append(item);
+          const title = el('h3', p.name, 'nl-subsquare-title');
+          const price = el('p', `₹${p.price}`);
+          price.style.fontWeight = '700';
+          price.style.margin = '0';
+          const avail = el('span', p.availability, `badge ${p.availability === 'available' ? 'badge-approved' : 'badge-pending'}`);
+          const foot = el('div', null, 'actions-row nl-subsquare-actions');
+          foot.append(avail);
+          item.append(title, price, foot);
+          prodGrid.append(item);
         }
+        catCard.append(prodGrid);
       }
       box.append(catCard);
       section('explore.offers', s.offers.filter((o) => o.starts_on <= today && o.ends_on >= today).map((o) => `${o.title}. ${o.description || ''}`));

@@ -36,7 +36,7 @@
       </div>
     </div>
     <p id="state" role="status" data-i18n="explore.loading">Loading...</p>
-    <div id="list" class="form-grid"></div>
+    <div id="list" class="nl-subsquare-grid"></div>
   </div></main>
   <script type="module">
     import { initNavbar, initScrollReveal } from './js/utils/ui.js';
@@ -63,11 +63,11 @@
       $('state').removeAttribute('data-i18n');
       $('state').textContent = error ? t('explore.error') : found.length ? '' : t('explore.empty');
       $('list').replaceChildren(...found.map((s) => {
-        const card = el('article', null, 'card');
+        const card = el('article', null, 'card nl-subsquare-card');
         card.setAttribute('data-reveal', '');
         if (s.image_url) {
           const img = el('img');
-          img.src = s.image_url; img.alt = s.name; img.style.width = '100%'; img.style.maxHeight = '180px'; img.style.objectFit = 'cover'; img.style.borderRadius = 'var(--radius-sm)'; img.style.marginBottom = '12px'; img.style.border = '2px solid var(--color-border)';
+          img.src = s.image_url; img.alt = s.name; img.style.width = '100%'; img.style.maxHeight = '160px'; img.style.objectFit = 'cover'; img.style.borderRadius = 'var(--radius-sm)'; img.style.marginBottom = '10px'; img.style.border = '1px solid var(--color-border)';
           card.append(img);
         }
         const link = el('a', t('explore.view'), 'btn btn-primary btn-sm');
@@ -77,8 +77,10 @@
           spBadge.style.marginBottom = '8px';
           card.append(spBadge);
         }
-        card.append(el('h2', s.name), el('p', [s.categories?.name, s.locality].filter(Boolean).join(', ')),
-          el('p', s.description || ''), el('p', s.phone), summary(s), link);
+        const actions = el('div', null, 'actions-row nl-subsquare-actions');
+        actions.append(link);
+        card.append(el('h2', s.name, 'nl-subsquare-title'), el('p', [s.categories?.name, s.locality].filter(Boolean).join(', ')),
+          el('p', s.description || ''), el('p', s.phone), summary(s), actions);
         return card;
       }));
       initScrollReveal($('list'));
