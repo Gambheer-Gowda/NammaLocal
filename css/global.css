@@ -2587,3 +2587,55 @@ dialog.app-dialog::backdrop {
   border-color: #274245;
   box-shadow: 0 4px 14px rgba(39, 66, 69, 0.25), inset 0 1px 0 rgba(223, 214, 174, 0.18);
 }
+
+/* Shop QR Centered Bento Box */
+.nl-qr-box {
+  position: relative;
+  inline-size: min(100%, 400px);
+  margin-inline: auto;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(223, 214, 174, 0.26);
+  background: linear-gradient(145deg, rgba(30, 53, 56, 0.96) 0%, rgba(19, 36, 38, 0.98) 100%);
+  box-shadow: 0 14px 36px rgba(10, 22, 24, 0.5), inset 0 1px 0 rgba(223, 214, 174, 0.16);
+}
+
+.nl-qr-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: #DFD6AE;
+}
+
+.nl-qr-frame {
+  display: inline-flex;
+  padding: 0.9rem;
+  background: #ffffff;
+  border-radius: 0.85rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.nl-qr-url {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #c8be94;
+  word-break: break-all;
+}
+
+:root[data-theme="light"] .nl-qr-box {
+  background: linear-gradient(145deg, #eae3c4 0%, #dfd6ae 100%);
+  border-color: rgba(39, 66, 69, 0.25);
+}
+
+:root[data-theme="light"] .nl-qr-title {
+  color: #274245;
+}
+
+:root[data-theme="light"] .nl-qr-url {
+  color: #3d5d61;
+}

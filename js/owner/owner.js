@@ -84,16 +84,24 @@ const views = {
   async qr() {
     if (shop.status !== 'approved') return [el('p', L('needApproval'))];
     const url = new URL(`../business.html?id=${shop.id}`, location.href).href;
-    const code = el('div', null, 'card');
-    code.style.background = '#ffffff';
-    code.style.display = 'inline-block';
-    new QRCode(code, { text: url, width: 240, height: 240 });
-    return [el('h2', shop.name), code, el('p', url), button('download', async () => {
-      const a = el('a');
-      a.href = code.querySelector('canvas').toDataURL('image/png');
-      a.download = 'shop-qr.png';
-      a.click();
-    }), button('print', async () => window.print())];
+    const box = el('section', null, 'card nl-qr-box');
+    const title = el('h2', shop.name, 'nl-qr-title');
+    const frame = el('div', null, 'nl-qr-frame');
+    new QRCode(frame, { text: url, width: 220, height: 220 });
+    const linkText = el('p', url, 'nl-qr-url');
+    const actions = el('div', null, 'actions-row nl-subsquare-actions');
+    actions.style.justifyContent = 'center';
+    actions.append(
+      button('download', async () => {
+        const a = el('a');
+        a.href = frame.querySelector('canvas').toDataURL('image/png');
+        a.download = 'shop-qr.png';
+        a.click();
+      }),
+      button('print', async () => window.print()),
+    );
+    box.append(title, frame, linkText, actions);
+    return [box];
   },
 
   async products() {
