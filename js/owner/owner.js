@@ -594,11 +594,12 @@ const views = {
 };
 
 async function draw() {
-  const nav = el('div', null, 'actions-row');
-  nav.style.marginBottom = 'var(--space-4)';
+  const nav = el('nav', null, 'nl-owner-nav');
+  nav.setAttribute('aria-label', 'Owner sections');
   nav.append(...['dashboard', ...PAGES].map((p) => {
-    const a = el('a', L(p), `btn btn-sm ${p === page ? 'btn-primary' : 'btn-outline'}`);
+    const a = el('a', L(p), `nl-owner-tab${p === page ? ' is-active' : ''}`);
     a.href = `${p}.html`;
+    if (p === page) a.setAttribute('aria-current', 'page');
     return a;
   }));
   const content = shop ? await views[page]() : [el('p', L('noShop'))];

@@ -13,7 +13,7 @@
 
   <main class="page-main">
     <div class="container">
-      <div id="owner-nav" class="actions-row"></div>
+      <div id="owner-nav" class="nl-owner-nav"></div>
 
       <div class="section-header">
         <div>
@@ -151,7 +151,7 @@
       for (const p of ['dashboard', ...PAGES]) {
         const a = document.createElement('a');
         a.href = `${p}.html`;
-        a.className = `btn btn-sm ${p === 'analytics' ? 'btn-primary' : 'btn-outline'}`;
+        a.className = `nl-owner-tab${p === 'analytics' ? ' is-active' : ''}`;
         a.setAttribute('data-i18n', `shop.${p}`);
         a.textContent = t(`shop.${p}`);
         navEl.appendChild(a);
