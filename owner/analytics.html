@@ -43,6 +43,7 @@
           </div>
           <div class="actions-row">
             <button id="apply-range-btn" type="button" class="btn btn-primary btn-sm" data-i18n="shop.show">Show</button>
+            <button id="print-analytics-btn" type="button" class="btn btn-outline btn-sm" data-i18n="shop.print">Print</button>
           </div>
         </div>
 
@@ -179,6 +180,7 @@
         toInput.value = todayStr;
 
         applyBtn.addEventListener('click', loadAnalytics);
+        document.getElementById('print-analytics-btn').addEventListener('click', () => window.print());
         document.addEventListener('languagechange', () => {
           renderOwnerNav();
           if (lastData) renderAnalytics(lastData);
