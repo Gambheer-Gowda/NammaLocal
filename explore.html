@@ -67,7 +67,9 @@
         card.setAttribute('data-reveal', '');
         if (s.image_url) {
           const img = el('img');
-          img.src = s.image_url; img.alt = s.name; img.style.width = '100%'; img.style.maxHeight = '160px'; img.style.objectFit = 'cover'; img.style.borderRadius = 'var(--radius-sm)'; img.style.marginBottom = '10px'; img.style.border = '1px solid var(--color-border)';
+          img.src = s.image_url; img.alt = s.name;
+          img.onerror = () => { img.onerror = null; img.src = 'assets/placeholder-shop.svg'; };
+          img.style.width = '100%'; img.style.maxHeight = '160px'; img.style.objectFit = 'cover'; img.style.borderRadius = 'var(--radius-sm)'; img.style.marginBottom = '10px'; img.style.border = '1px solid var(--color-border)';
           card.append(img);
         }
         const link = el('a', t('explore.view'), 'btn btn-primary btn-sm');
