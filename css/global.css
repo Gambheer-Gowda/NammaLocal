@@ -2334,11 +2334,22 @@ dialog.app-dialog::backdrop {
   color: #DFD6AE;
 }
 
-/* Sub-Square Cards for Owner Subsections (Products, Sales, Udhaar, Expenses, Offers, Day Summary) */
+/* Sub-Square Cards for Owner Subsections — Dashboard Bento Box Style */
 .nl-subsquare-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.25rem;
+}
+
+.nl-subsquare-card,
+body[data-page] .card {
+  position: relative;
+  border-radius: 1rem;
+  border: 1px solid rgba(223, 214, 174, 0.22);
+  background: linear-gradient(145deg, rgba(30, 53, 56, 0.96) 0%, rgba(19, 36, 38, 0.98) 100%);
+  box-shadow: 0 10px 28px rgba(10, 22, 24, 0.45), inset 0 1px 0 rgba(223, 214, 174, 0.14);
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .nl-subsquare-card {
@@ -2346,30 +2357,101 @@ dialog.app-dialog::backdrop {
   flex-direction: column;
   justify-content: space-between;
   gap: var(--space-3);
-  min-block-size: 205px;
-  padding: 1.25rem;
-  border-radius: 1rem;
-  background: linear-gradient(150deg, var(--color-surface) 0%, var(--color-bg) 100%);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  min-block-size: 210px;
+  padding: 1.5rem;
 }
 
-.nl-subsquare-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--color-border-strong);
-  box-shadow: var(--shadow-md);
+.nl-subsquare-card::before,
+body[data-page] .card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 90% 10%, var(--tile-glow, rgba(223, 214, 174, 0.14)), transparent 58%);
+  pointer-events: none;
+}
+
+.nl-subsquare-card::after,
+body[data-page] .card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  block-size: 2px;
+  background: linear-gradient(90deg, var(--tile-accent, #DFD6AE), transparent);
+  transform: scaleX(0.35);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nl-subsquare-card:nth-child(4n+1) { --tile-accent: #93c5fd; --tile-glow: rgba(147, 197, 253, 0.14); }
+.nl-subsquare-card:nth-child(4n+2) { --tile-accent: #86efac; --tile-glow: rgba(134, 239, 172, 0.14); }
+.nl-subsquare-card:nth-child(4n+3) { --tile-accent: #DFD6AE; --tile-glow: rgba(223, 214, 174, 0.18); }
+.nl-subsquare-card:nth-child(4n+4) { --tile-accent: #fca5a5; --tile-glow: rgba(252, 165, 165, 0.14); }
+
+.nl-subsquare-card:hover,
+body[data-page] .card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(223, 214, 174, 0.48);
+  box-shadow: 0 16px 36px rgba(10, 22, 24, 0.6), 0 0 20px rgba(223, 214, 174, 0.12);
+}
+
+.nl-subsquare-card:hover::after,
+body[data-page] .card:hover::after {
+  transform: scaleX(1);
 }
 
 .nl-subsquare-title {
+  position: relative;
   margin: 0;
-  font-weight: 700;
-  font-size: 0.98rem;
-  line-height: 1.45;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: #DFD6AE;
+  line-height: 1.35;
   word-break: break-word;
 }
 
 .nl-subsquare-actions {
+  position: relative;
   margin-top: auto;
   gap: 0.5rem;
+}
+
+.nl-subsquare-actions .btn {
+  border-radius: 9999px;
+  padding: 0.35rem 0.85rem;
+  min-block-size: 34px;
+  font-size: 0.8rem;
+  background: rgba(223, 214, 174, 0.08);
+  border: 1px solid rgba(223, 214, 174, 0.25);
+  color: #DFD6AE;
+}
+
+.nl-subsquare-actions .btn:hover:not(:disabled) {
+  background: #DFD6AE;
+  color: #274245;
+  border-color: #DFD6AE;
+}
+
+:root[data-theme="light"] .nl-subsquare-card,
+:root[data-theme="light"] body[data-page] .card {
+  background: linear-gradient(145deg, #eae3c4 0%, #dfd6ae 100%);
+  border-color: rgba(39, 66, 69, 0.25);
+  box-shadow: 0 8px 24px rgba(39, 66, 69, 0.12);
+}
+
+:root[data-theme="light"] .nl-subsquare-title {
+  color: #274245;
+}
+
+:root[data-theme="light"] .nl-subsquare-actions .btn {
+  background: rgba(39, 66, 69, 0.08);
+  border-color: rgba(39, 66, 69, 0.25);
+  color: #274245;
+}
+
+:root[data-theme="light"] .nl-subsquare-actions .btn:hover:not(:disabled) {
+  background: #274245;
+  color: #DFD6AE;
 }
