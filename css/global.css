@@ -1029,6 +1029,10 @@ dialog.app-dialog::backdrop {
   }
 }
 
+.nl-print-header {
+  display: none;
+}
+
 @page {
   size: A4 portrait;
   margin: 10mm;
@@ -1045,12 +1049,27 @@ dialog.app-dialog::backdrop {
   .no-print {
     display: none !important;
   }
+  .nl-print-header {
+    display: block !important;
+    margin-block-end: 0.75rem !important;
+    padding-block-end: 0.5rem !important;
+    border-bottom: 2px solid var(--color-border-strong) !important;
+  }
+  .nl-print-header h2 {
+    margin: 0 0 0.2rem !important;
+    font-size: 1.2rem !important;
+  }
+  .nl-print-header p {
+    margin: 0 !important;
+    font-size: 0.85rem !important;
+    color: var(--color-text-muted) !important;
+  }
   body {
     background-color: var(--color-bg) !important;
     color: var(--color-text) !important;
   }
   .page-main {
-    padding-block: 0.5rem !important;
+    padding-block: 0.35rem !important;
   }
   .container {
     max-inline-size: 100% !important;
@@ -1059,14 +1078,15 @@ dialog.app-dialog::backdrop {
   .stats-grid {
     display: grid !important;
     grid-template-columns: repeat(3, 1fr) !important;
-    gap: 0.65rem !important;
-    margin-block-end: 0.85rem !important;
+    gap: 0.6rem !important;
+    margin-block-end: 0.75rem !important;
   }
   .form-grid {
-    display: block !important;
-  }
-  .form-grid > .card {
-    margin-block-end: 0.85rem !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.65rem !important;
+    align-items: start !important;
+    margin-block-end: 0.75rem !important;
   }
   .card,
   .stat-card,
@@ -1075,14 +1095,15 @@ dialog.app-dialog::backdrop {
   .nl-qr-box {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+    padding: 0.75rem !important;
     overflow: hidden !important;
   }
   canvas {
     display: block !important;
-    inline-size: 100% !important;
-    max-inline-size: 100% !important;
-    max-block-size: 240px !important;
-    object-fit: contain !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 210px !important;
   }
 }
 

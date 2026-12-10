@@ -15,6 +15,11 @@
     <div class="container">
       <div id="owner-nav" class="nl-owner-nav"></div>
 
+      <div id="print-header" class="nl-print-header">
+        <h2 id="print-shop-title">Analytics</h2>
+        <p id="print-period-text"></p>
+      </div>
+
       <div class="section-header">
         <div>
           <h1 class="card-title" data-i18n="analytics.title">Analytics</h1>
@@ -179,13 +184,24 @@
         fromInput.value = istDate(startDate);
         toInput.value = todayStr;
 
-        applyBtn.addEventListener('click', loadAnalytics);
+        const syncPrintHeader = () => {
+          document.getElementById('print-shop-title').textContent = `${shop.name} — ${t('analytics.title', 'Analytics')}`;
+          document.getElementById('print-period-text').textContent = `${t('shop.from', 'From')}: ${fromInput.value}  |  ${t('shop.to', 'To')}: ${toInput.value}`;
+        };
+        syncPrintHeader();
+        applyBtn.addEventListener('click', () => { syncPrintHeader(); loadAnalytics(); });
         document.getElementById('print-analytics-btn').addEventListener('click', () => {
-          salesChart?.resize();
-          expenseChart?.resize();
+          syncPrintHeader();
+          salesChart?.resize(320, 200);
+          expenseChart?.resize(320, 200);
           window.print();
         });
         window.addEventListener('beforeprint', () => {
+          syncPrintHeader();
+          salesChart?.resize(320, 200);
+          expenseChart?.resize(320, 200);
+        });
+        window.addEventListener('afterprint', () => {
           salesChart?.resize();
           expenseChart?.resize();
         });
