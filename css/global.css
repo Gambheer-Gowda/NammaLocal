@@ -2455,3 +2455,61 @@ body[data-page] .card:hover::after {
   background: #274245;
   color: #DFD6AE;
 }
+
+/* Unique Accent Theme per Owner Subsection (body[data-page="..."]) */
+body[data-page="products"]    { --page-accent: #7dd3fc; --page-glow: rgba(125, 211, 252, 0.16); }
+body[data-page="billing"]     { --page-accent: #6ee7b7; --page-glow: rgba(110, 231, 183, 0.16); }
+body[data-page="sales"]       { --page-accent: #c4b5fd; --page-glow: rgba(196, 181, 253, 0.16); }
+body[data-page="udhaar"]      { --page-accent: #fcd34d; --page-glow: rgba(252, 211, 77, 0.16); }
+body[data-page="expenses"]    { --page-accent: #fda4af; --page-glow: rgba(253, 164, 175, 0.16); }
+body[data-page="day-summary"] { --page-accent: #5eead4; --page-glow: rgba(94, 234, 212, 0.16); }
+body[data-page="analytics"]   { --page-accent: #93c5fd; --page-glow: rgba(147, 197, 253, 0.16); }
+body[data-page="offers"]      { --page-accent: #fdba74; --page-glow: rgba(253, 186, 116, 0.16); }
+body[data-page="qr"]          { --page-accent: #bef264; --page-glow: rgba(190, 242, 100, 0.16); }
+body[data-page="sponsorship"] { --page-accent: #fde047; --page-glow: rgba(253, 224, 71, 0.18); }
+body[data-page="settings"]    { --page-accent: #e2e8f0; --page-glow: rgba(226, 232, 240, 0.16); }
+
+body[data-page] {
+  --tile-accent: var(--page-accent, #DFD6AE);
+  --tile-glow: var(--page-glow, rgba(223, 214, 174, 0.14));
+}
+
+body[data-page] h1,
+body[data-page] .card-title,
+body[data-page] .nl-subsquare-title {
+  color: var(--page-accent, #DFD6AE);
+}
+
+body[data-page] .btn-primary,
+body[data-page] #owner-nav .btn-primary,
+body[data-page] #app > .actions-row:first-child .btn-primary {
+  background: var(--page-accent, #DFD6AE);
+  color: #16282a;
+  border-color: var(--page-accent, #DFD6AE);
+  box-shadow: 0 0 22px var(--page-glow, rgba(223, 214, 174, 0.28)), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+body[data-page] .nl-subsquare-actions .btn:hover:not(:disabled) {
+  background: var(--page-accent, #DFD6AE);
+  color: #16282a;
+  border-color: var(--page-accent, #DFD6AE);
+}
+
+/* Subtle unique tint on each owner nav pill */
+body[data-page] a[href="products.html"].btn-outline:hover    { border-color: #7dd3fc; color: #7dd3fc; box-shadow: 0 0 14px rgba(125, 211, 252, 0.25); }
+body[data-page] a[href="billing.html"].btn-outline:hover     { border-color: #6ee7b7; color: #6ee7b7; box-shadow: 0 0 14px rgba(110, 231, 183, 0.25); }
+body[data-page] a[href="sales.html"].btn-outline:hover       { border-color: #c4b5fd; color: #c4b5fd; box-shadow: 0 0 14px rgba(196, 181, 253, 0.25); }
+body[data-page] a[href="udhaar.html"].btn-outline:hover      { border-color: #fcd34d; color: #fcd34d; box-shadow: 0 0 14px rgba(252, 211, 77, 0.25); }
+body[data-page] a[href="expenses.html"].btn-outline:hover    { border-color: #fda4af; color: #fda4af; box-shadow: 0 0 14px rgba(253, 164, 175, 0.25); }
+body[data-page] a[href="day-summary.html"].btn-outline:hover { border-color: #5eead4; color: #5eead4; box-shadow: 0 0 14px rgba(94, 234, 212, 0.25); }
+body[data-page] a[href="analytics.html"].btn-outline:hover   { border-color: #93c5fd; color: #93c5fd; box-shadow: 0 0 14px rgba(147, 197, 253, 0.25); }
+body[data-page] a[href="offers.html"].btn-outline:hover      { border-color: #fdba74; color: #fdba74; box-shadow: 0 0 14px rgba(253, 186, 116, 0.25); }
+body[data-page] a[href="qr.html"].btn-outline:hover          { border-color: #bef264; color: #bef264; box-shadow: 0 0 14px rgba(190, 242, 100, 0.25); }
+body[data-page] a[href="sponsorship.html"].btn-outline:hover { border-color: #fde047; color: #fde047; box-shadow: 0 0 14px rgba(253, 224, 71, 0.25); }
+body[data-page] a[href="settings.html"].btn-outline:hover    { border-color: #e2e8f0; color: #e2e8f0; box-shadow: 0 0 14px rgba(226, 232, 240, 0.25); }
+
+:root[data-theme="light"] body[data-page] h1,
+:root[data-theme="light"] body[data-page] .card-title,
+:root[data-theme="light"] body[data-page] .nl-subsquare-title {
+  color: #274245;
+}
