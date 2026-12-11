@@ -123,7 +123,9 @@ const views = {
   },
 
   async products() {
-    const name = field('name'), price = field('price', 'number');
+    const name = field('name'), price = field('price', 'number'), stock = field('stockQty', 'number');
+    stock.input.step = '1';
+    stock.input.value = '0';
     const imgField = field('image', 'file');
     imgField.input.accept = 'image/jpeg,image/png,image/webp';
     const preview = el('img');
@@ -151,15 +153,21 @@ const views = {
     const items = await run(mine('products'));
 
     async function updateProductRow(productId, patch) {
+      const fullPatch = { ...patch, updated_at: new Date().toISOString() };
       const { error } = await db
         .from('products')
-        .update({ ...patch, updated_at: new Date().toISOString() })
+        .update(fullPatch)
         .eq('id', productId);
-      if (error && String(error.message || '').toLowerCase().includes('updated_at')) {
-        await run(db.from('products').update(patch).eq('id', productId));
-        return;
+      if (error) {
+        const msg = String(error.message || '').toLowerCase();
+        if (msg.includes('updated_at') || msg.includes('stock_quantity') || msg.includes('stock_updated_at')) {
+          const { updated_at, stock_quantity, stock_updated_at, ...safePatch } = fullPatch;
+          await run(db.from('products').update(safePatch).eq('id', productId));
+          return;
+        }
+        alert(error.message);
+        throw error;
       }
-      if (error) { alert(error.message); throw error; }
     }
 
     const imgDlg = el('dialog', null, 'app-dialog');
@@ -231,9 +239,10 @@ const views = {
     dlgActions.append(saveImgBtn, removeImgBtn, closeImgBtn);
     imgDlg.append(dlgTitle, dlgErr, dlgPreview, dlgFile.wrap, dlgActions);
 
-    return [name.wrap, price.wrap, imgField.wrap, preview, errMsg, button('add', async () => {
+    return [name.wrap, price.wrap, stock.wrap, imgField.wrap, preview, errMsg, button('add', async () => {
       errMsg.textContent = '';
       if (!name.input.value.trim() || price.input.value === '') return;
+      const qty = Math.max(0, Math.floor(Number(stock.input.value || 0)));
       let imageUrl = null;
       const f = imgField.input.files?.[0];
       if (f) {
@@ -241,22 +250,62 @@ const views = {
         if (error) { errMsg.textContent = error.message || L('uploadFailed'); return; }
         imageUrl = url;
       }
-      await run(db.from('products').insert({
+      const insertPayload = {
         business_id: shop.id,
         name: name.input.value.trim(),
         price: price.input.value,
+        stock_quantity: qty,
+        stock_updated_at: new Date().toISOString(),
+        availability: qty > 0 ? 'available' : 'unavailable',
         image_url: imageUrl,
-      }));
+      };
+      const { error: insErr } = await db.from('products').insert(insertPayload);
+      if (insErr) {
+        const msg = String(insErr.message || '').toLowerCase();
+        if (msg.includes('stock_quantity') || msg.includes('stock_updated_at')) {
+          await run(db.from('products').insert({
+            business_id: shop.id,
+            name: name.input.value.trim(),
+            price: price.input.value,
+            availability: qty > 0 ? 'available' : 'unavailable',
+            image_url: imageUrl,
+          }));
+        } else {
+          alert(insErr.message);
+          throw insErr;
+        }
+      }
       await draw();
     }), imgDlg, ...list(items.map((p) => {
       const isAvail = p.availability === 'available';
-      const card = row(`${p.name}: ${money(p.price)}${p.is_active ? '' : ` (${L('inactive')})`}`,
+      const stockText = p.stock_quantity != null ? ` | ${L('stockQty') !== 'shop.stockQty' ? L('stockQty') : 'Stock'}: ${p.stock_quantity}` : '';
+      const updatedTs = p.stock_updated_at || p.updated_at || p.created_at;
+      const updatedText = updatedTs
+        ? ` | ${L('updatedAt') !== 'shop.updatedAt' ? L('updatedAt') : 'Updated'}: ${new Date(updatedTs).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })}`
+        : '';
+      const card = row(`${p.name}: ${money(p.price)}${stockText}${updatedText}${p.is_active ? '' : ` (${L('inactive')})`}`,
         button('editPrice', async () => {
           const value = prompt(L('price'), p.price);
           if (value) { await updateProductRow(p.id, { price: value }); await draw(); }
         }),
+        button('updateStock', async () => {
+          const val = prompt(L('stockQty') !== 'shop.stockQty' ? L('stockQty') : 'Stock quantity', p.stock_quantity ?? 0);
+          if (val === null) return;
+          const nextQty = Math.max(0, Math.floor(Number(val)));
+          if (Number.isNaN(nextQty)) return;
+          await updateProductRow(p.id, {
+            stock_quantity: nextQty,
+            stock_updated_at: new Date().toISOString(),
+            availability: nextQty > 0 ? 'available' : 'unavailable',
+          });
+          await draw();
+        }),
         button(isAvail ? 'markUnavailable' : 'markAvailable', async () => {
-          await updateProductRow(p.id, { availability: isAvail ? 'unavailable' : 'available' }); await draw();
+          await updateProductRow(p.id, {
+            availability: isAvail ? 'unavailable' : 'available',
+            stock_updated_at: new Date().toISOString(),
+          });
+          await draw();
         }),
         button('editImage', async () => {
           editingProduct = p;

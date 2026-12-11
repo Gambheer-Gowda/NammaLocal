@@ -96,29 +96,54 @@
         if (latestFmt) {
           catCard.append(el('p', `${t('explore.productsUpdated')}: ${latestFmt}`, 'nl-product-updated nl-catalogue-updated'));
         }
+        const searchField = el('div', null, 'field');
+        searchField.style.marginBottom = 'var(--space-4)';
+        const searchInput = el('input');
+        searchInput.type = 'search';
+        searchInput.placeholder = t('explore.searchProducts', 'Search products in this shop...');
+        searchInput.setAttribute('aria-label', t('explore.searchProducts', 'Search products in this shop...'));
+        searchField.append(searchInput);
+
         const prodGrid = el('div', null, 'nl-subsquare-grid');
-        for (const p of activeProducts) {
-          const item = el('article', null, 'nl-subsquare-card');
-          if (p.image_url) {
-            const img = el('img');
-            img.src = p.image_url;
-            img.alt = p.name;
-            item.append(img);
-          }
-          const title = el('h3', p.name, 'nl-subsquare-title');
-          const price = el('p', `₹${p.price}`);
-          price.style.fontWeight = '700';
-          price.style.margin = '0';
-          const isAvail = p.availability === 'available';
-          const avail = el('span', t(isAvail ? 'explore.available' : 'explore.unavailable'), `badge ${isAvail ? 'badge-approved' : 'badge-pending'}`);
-          const updatedFmt = formatIstTimestamp(p.updated_at || p.created_at);
-          const updatedEl = updatedFmt ? el('p', `${t('explore.lastUpdated')}: ${updatedFmt}`, 'nl-product-updated') : null;
-          const foot = el('div', null, 'actions-row nl-subsquare-actions');
-          foot.append(avail);
-          item.append(title, price, ...(updatedEl ? [updatedEl] : []), foot);
-          prodGrid.append(item);
-        }
-        catCard.append(prodGrid);
+        const emptySearch = el('p', t('explore.none'));
+        emptySearch.hidden = true;
+
+        const renderProducts = () => {
+          const q = searchInput.value.trim().toLowerCase();
+          const filtered = activeProducts.filter((p) => !q || (p.name || '').toLowerCase().includes(q));
+          emptySearch.hidden = filtered.length > 0;
+          prodGrid.replaceChildren(...filtered.map((p) => {
+            const item = el('article', null, 'nl-subsquare-card');
+            if (p.image_url) {
+              const img = el('img');
+              img.src = p.image_url;
+              img.alt = p.name;
+              item.append(img);
+            }
+            const title = el('h3', p.name, 'nl-subsquare-title');
+            const price = el('p', `₹${p.price}`);
+            price.style.fontWeight = '700';
+            price.style.margin = '0';
+
+            const hasStockCount = p.stock_quantity != null;
+            const isAvail = p.availability === 'available' && (!hasStockCount || Number(p.stock_quantity) > 0);
+            const availLabel = hasStockCount
+              ? (Number(p.stock_quantity) > 0 ? `${t('explore.inStock', 'In stock')}: ${p.stock_quantity}` : t('explore.outOfStock', 'Out of stock'))
+              : t(isAvail ? 'explore.available' : 'explore.unavailable');
+            const avail = el('span', availLabel, `badge ${isAvail ? 'badge-approved' : 'badge-pending'}`);
+
+            const updatedFmt = formatIstTimestamp(p.stock_updated_at || p.updated_at || p.created_at);
+            const updatedEl = updatedFmt ? el('p', `${t('explore.lastUpdated')}: ${updatedFmt}`, 'nl-product-updated') : null;
+            const foot = el('div', null, 'actions-row nl-subsquare-actions');
+            foot.append(avail);
+            item.append(title, price, ...(updatedEl ? [updatedEl] : []), foot);
+            return item;
+          }));
+        };
+
+        searchInput.addEventListener('input', renderProducts);
+        renderProducts();
+        catCard.append(searchField, emptySearch, prodGrid);
       }
       box.append(catCard);
       section('explore.offers', s.offers.filter((o) => o.starts_on <= today && o.ends_on >= today).map((o) => `${o.title}. ${o.description || ''}`));

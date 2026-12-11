@@ -82,6 +82,8 @@ create table if not exists public.products (
   description text,
   category text,
   price numeric(10,2) not null check (price >= 0),
+  stock_quantity integer not null default 0 check (stock_quantity >= 0),
+  stock_updated_at timestamptz default now(),
   image_url text,
   availability text not null default 'available',
   is_active boolean not null default true,
