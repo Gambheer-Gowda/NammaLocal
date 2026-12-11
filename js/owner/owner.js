@@ -373,50 +373,21 @@ const views = {
     });
     discount.input.oninput = refresh;
 
-    const prodWrap = el('div', null, 'nl-sales-table-wrap');
+    const prodGrid = el('div', null, 'nl-subsquare-grid');
     if (qty.length) {
-      const table = el('table', null, 'nl-sales-table');
-      const thead = document.createElement('thead');
-      const hr = document.createElement('tr');
-      for (const h of [L('name') !== 'shop.name' ? L('name') : 'PRODUCT', L('price') !== 'shop.price' ? L('price') : 'PRICE', L('qty') !== 'shop.qty' ? L('qty') : 'QUANTITY', L('total') !== 'shop.total' ? L('total') : 'LINE TOTAL']) {
-        hr.append(el('th', h));
-      }
-      thead.append(hr);
-
-      const tbody = document.createElement('tbody');
       for (const q of qty) {
-        const tr = document.createElement('tr');
-        const tdName = el('td');
-        tdName.append(el('strong', q.p.name));
-        const tdPrice = el('td', money(q.p.price));
-        const tdQty = el('td');
-        q.input.style.maxWidth = '110px';
-        q.input.style.minBlockSize = '40px';
-        q.input.style.padding = '0.35rem 0.6rem';
-        tdQty.append(q.input);
-        const tdLine = el('td', money(0));
-        tdLine.style.fontWeight = '700';
-
-        q.input.oninput = () => {
-          const clean = q.input.value.replace(/\D+/g, '');
-          if (q.input.value !== clean) q.input.value = clean;
-          const n = parseInt(q.input.value, 10) || 0;
-          tdLine.textContent = money(q.p.price * n);
-          refresh();
-        };
-
-        tr.append(tdName, tdPrice, tdQty, tdLine);
-        tbody.append(tr);
+        const box = el('div', null, 'nl-subsquare-card');
+        const head = el('div', `${q.p.name} (${money(q.p.price)})`, 'nl-subsquare-title');
+        box.append(head, q.wrap);
+        prodGrid.append(box);
       }
-      table.append(thead, tbody);
-      prodWrap.append(table);
     } else {
-      prodWrap.append(el('p', L('empty')));
+      prodGrid.append(el('p', L('empty')));
     }
 
     refresh();
     const result = el('div');
-    return [prodWrap, discount.wrap, type.wrap, who.wrap, total, button('save', async () => {
+    return [prodGrid, discount.wrap, type.wrap, who.wrap, total, button('save', async () => {
       const chosen = qty.filter((q) => (parseInt(q.input.value, 10) || 0) > 0);
       if (!chosen.length) return;
       const bill = await run(db.rpc('create_bill', {
@@ -725,36 +696,72 @@ const views = {
         receipt_url: receiptPath,
       }));
       await draw();
-    }), statusMsg, dlg, ...list(items.map((x) => row(
-      `${x.expense_date} | ${x.title} | ${L(x.category)} | ${money(x.amount)}${x.description ? ` | ${x.description}` : ''}`,
-      ...(x.receipt_url ? [button('viewReceipt', async () => {
-        const { signedUrl, error } = await getReceiptSignedUrl(x.receipt_url);
-        if (error || !signedUrl) { alert(error?.message || L('uploadFailed')); return; }
-        window.open(signedUrl, '_blank', 'noopener');
-      })] : []),
-      button('edit', async () => {
-        editingId = x.id;
-        existingReceiptPath = x.receipt_url || null;
-        receiptRemoved = false;
-        eTitle.input.value = x.title || '';
-        eCategory.input.value = x.category || 'other';
-        eAmount.input.value = x.amount;
-        eDate.input.value = x.expense_date || today();
-        eNote.input.value = x.description || '';
-        eReceipt.input.value = '';
-        eRemoveReceiptBtn.hidden = !existingReceiptPath;
-        dlgErr.textContent = '';
-        dirty = false;
-        dlg.showModal();
-      }),
-      button('delete', async () => {
-        if (confirm(L('confirm'))) {
-          await run(db.from('expenses').delete().eq('id', x.id));
-          if (x.receipt_url) await deleteOwnedFile('receipts', ownerId, x.receipt_url);
-          await draw();
+    }), statusMsg, dlg, (() => {
+      if (!items.length) return el('p', L('empty'));
+      const wrap = el('div', null, 'nl-sales-table-wrap');
+      const table = el('table', null, 'nl-sales-table');
+      const thead = document.createElement('thead');
+      const headRow = document.createElement('tr');
+      for (const col of [L('date'), L('title'), L('category'), L('amount'), L('note'), L('details') !== 'shop.details' ? L('details') : 'ACTIONS']) {
+        headRow.append(el('th', col));
+      }
+      thead.append(headRow);
+      const tbody = document.createElement('tbody');
+      for (const x of items) {
+        const tr = document.createElement('tr');
+        const tdDate = el('td', x.expense_date);
+        const tdTitle = document.createElement('td');
+        tdTitle.append(el('strong', x.title));
+        const tdCat = el('td', L(x.category));
+        const tdAmt = el('td', money(x.amount));
+        tdAmt.style.fontWeight = '700';
+        const tdNote = el('td', x.description || '-');
+        const tdAct = document.createElement('td');
+        const actRow = el('div', null, 'actions-row');
+        actRow.style.marginTop = '0';
+        if (x.receipt_url) {
+          actRow.append(button('viewReceipt', async () => {
+            const { signedUrl, error } = await getReceiptSignedUrl(x.receipt_url);
+            if (error || !signedUrl) { alert(error?.message || L('uploadFailed')); return; }
+            window.open(signedUrl, '_blank', 'noopener');
+          }));
         }
-      })
-    )))];
+        actRow.append(
+          button('edit', async () => {
+            editingId = x.id;
+            existingReceiptPath = x.receipt_url || null;
+            receiptRemoved = false;
+            eTitle.input.value = x.title || '';
+            eCategory.input.value = x.category || 'other';
+            eAmount.input.value = x.amount;
+            eDate.input.value = x.expense_date || today();
+            eNote.input.value = x.description || '';
+            eReceipt.input.value = '';
+            eRemoveReceiptBtn.hidden = !existingReceiptPath;
+            dlgErr.textContent = '';
+            dirty = false;
+            dlg.showModal();
+          }),
+          (() => {
+            const delBtn = button('delete', async () => {
+              if (confirm(L('confirm'))) {
+                await run(db.from('expenses').delete().eq('id', x.id));
+                if (x.receipt_url) await deleteOwnedFile('receipts', ownerId, x.receipt_url);
+                await draw();
+              }
+            });
+            delBtn.className = 'btn btn-danger btn-sm';
+            return delBtn;
+          })(),
+        );
+        tdAct.append(actRow);
+        tr.append(tdDate, tdTitle, tdCat, tdAmt, tdNote, tdAct);
+        tbody.append(tr);
+      }
+      table.append(thead, tbody);
+      wrap.append(table);
+      return wrap;
+    })()];
   },
 
   async 'day-summary'() {
@@ -808,7 +815,7 @@ async function draw() {
   const flushGrid = () => { if (itemGrid) { stack.append(itemGrid); itemGrid = null; } };
   for (const node of content) {
     const isRowCard = node.classList?.contains('nl-subsquare-card');
-    const isBlock = node.tagName === 'DIALOG' || node.classList?.contains('card') || node.classList?.contains('cards-stack') || node.classList?.contains('nl-subsquare-grid') || node.classList?.contains('nl-sales-table-wrap');
+    const isBlock = node.tagName === 'DIALOG' || node.classList?.contains('card') || node.classList?.contains('cards-stack') || node.classList?.contains('nl-subsquare-grid');
     if (isRowCard) {
       flushForm();
       if (!itemGrid) itemGrid = el('div', null, 'nl-subsquare-grid');
