@@ -349,28 +349,55 @@ const views = {
   async billing() {
     const items = (await run(mine('products'))).filter((p) => p.is_active);
     const people = await customers();
-    const qty = items.map((p) => ({ p, ...field('qty', 'number') }));
+    const qty = items.map((p) => {
+      const q = { p, ...field('qty', 'number') };
+      q.input.step = '1';
+      q.input.min = '0';
+      q.input.inputMode = 'numeric';
+      q.input.pattern = '[0-9]*';
+      q.input.placeholder = '0';
+      return q;
+    });
     const discount = field('discount', 'number');
     const type = field('payment', null, [['paid', L('paid')], ['udhaar', L('udhaar')]]);
     const who = field('customer', null, [['', '-'], ...people.map((c) => [c.id, c.name])]);
     const total = el('h2');
-    const sum = () => qty.reduce((s, q) => s + q.p.price * Number(q.input.value), 0) - Number(discount.input.value);
+    const sum = () => qty.reduce((s, q) => s + q.p.price * (parseInt(q.input.value, 10) || 0), 0) - Number(discount.input.value || 0);
     const refresh = () => { total.textContent = `${L('total')}: ${money(sum())}`; };
-    [...qty, discount].forEach((f) => { f.input.oninput = refresh; });
-    qty.forEach((q) => q.wrap.prepend(el('strong', `${q.p.name} (${money(q.p.price)})`)));
+    qty.forEach((f) => {
+      f.input.oninput = () => {
+        const clean = f.input.value.replace(/\D+/g, '');
+        if (f.input.value !== clean) f.input.value = clean;
+        refresh();
+      };
+    });
+    discount.input.oninput = refresh;
+
+    const prodGrid = el('div', null, 'nl-subsquare-grid');
+    if (qty.length) {
+      for (const q of qty) {
+        const box = el('div', null, 'nl-subsquare-card');
+        const head = el('div', `${q.p.name} (${money(q.p.price)})`, 'nl-subsquare-title');
+        box.append(head, q.wrap);
+        prodGrid.append(box);
+      }
+    } else {
+      prodGrid.append(el('p', L('empty')));
+    }
+
     refresh();
     const result = el('div');
-    return [...list(qty.map((q) => q.wrap)), discount.wrap, type.wrap, who.wrap, total, button('save', async () => {
-      const chosen = qty.filter((q) => Number(q.input.value) > 0);
+    return [prodGrid, discount.wrap, type.wrap, who.wrap, total, button('save', async () => {
+      const chosen = qty.filter((q) => (parseInt(q.input.value, 10) || 0) > 0);
       if (!chosen.length) return;
       const bill = await run(db.rpc('create_bill', {
         p_business_id: shop.id,
-        p_items: chosen.map((q) => ({ product_id: q.p.id, quantity: Number(q.input.value) })),
-        p_discount: Number(discount.input.value),
+        p_items: chosen.map((q) => ({ product_id: q.p.id, quantity: parseInt(q.input.value, 10) })),
+        p_discount: Number(discount.input.value || 0),
         p_payment_type: type.input.value,
         p_credit_customer_id: who.input.value || null,
       }));
-      const text = [shop.name, bill.bill_number, ...chosen.map((q) => `${q.p.name} x ${q.input.value}`), `${L('total')}: ${money(bill.total_amount)}`].join('\n');
+      const text = [shop.name, bill.bill_number, ...chosen.map((q) => `${q.p.name} x ${parseInt(q.input.value, 10)}`), `${L('total')}: ${money(bill.total_amount)}`].join('\n');
       const send = el('a', L('send'), 'btn btn-primary');
       send.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
       send.target = '_blank';

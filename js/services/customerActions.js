@@ -25,7 +25,15 @@ export function enquiry(shop) {
     const input = el('input');
     input.type = 'number';
     input.min = '0';
+    input.step = '1';
+    input.inputMode = 'numeric';
+    input.pattern = '[0-9]*';
+    input.placeholder = '0';
     input.max = String(qty);
+    input.addEventListener('input', () => {
+      const clean = input.value.replace(/\D+/g, '');
+      if (input.value !== clean) input.value = clean;
+    });
     label.append(input);
     wrap.append(label);
     box.append(wrap);
