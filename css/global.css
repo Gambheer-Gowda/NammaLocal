@@ -2595,6 +2595,22 @@ dialog.app-dialog::backdrop {
   border-color: #274245;
 }
 
+.nl-product-updated {
+  position: relative;
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: rgba(247, 244, 232, 0.72);
+}
+
+.nl-catalogue-updated {
+  margin-bottom: var(--space-4);
+}
+
+:root[data-theme="light"] .nl-product-updated {
+  color: rgba(39, 66, 69, 0.75);
+}
+
 /* Aesthetic Owner Sub-Nav Dock */
 .nl-owner-nav {
   display: flex;

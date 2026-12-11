@@ -41,7 +41,7 @@
   <script type="module">
     import { initNavbar, initScrollReveal } from './js/utils/ui.js';
     import { t, getLang } from './js/utils/i18n.js';
-    import { getShops, getShop, el, summary, whatsappLink, isSponsored } from './js/services/discoverService.js';
+    import { getShops, getShop, el, summary, whatsappLink, isSponsored, formatIstTimestamp, getLatestProductTimestamp } from './js/services/discoverService.js';
     import { recommendShops } from './js/services/aiService.js';
     await initNavbar('explore');
     const $ = (id) => document.getElementById(id);
@@ -84,8 +84,12 @@
         }
         const actions = el('div', null, 'actions-row nl-subsquare-actions');
         actions.append(link);
+        const latestProdFmt = formatIstTimestamp(getLatestProductTimestamp(s.products || []));
+        const prodUpdated = latestProdFmt
+          ? [el('p', `${t('explore.productsUpdated')}: ${latestProdFmt}`, 'nl-product-updated')]
+          : [];
         card.append(el('h2', s.name, 'nl-subsquare-title'), el('p', [s.categories?.name, s.locality].filter(Boolean).join(', ')),
-          el('p', s.description || ''), el('p', s.phone), summary(s), actions);
+          el('p', s.description || ''), el('p', s.phone), summary(s), ...prodUpdated, actions);
         return card;
       }));
       initScrollReveal($('list'));
@@ -127,10 +131,15 @@
           const card = el('article', null, 'card nl-tile-secondary');
           const link = el('a', t('explore.view'), 'btn btn-primary btn-sm');
           link.href = `business.html?id=${s.id}`;
+          const latestFmt = formatIstTimestamp(getLatestProductTimestamp(s.products || []));
+          const updatedNodes = latestFmt
+            ? [el('p', `${t('explore.productsUpdated')}: ${latestFmt}`, 'nl-product-updated')]
+            : [];
           card.append(
             el('h3', s.name),
             el('p', [s.categories?.name, s.locality].filter(Boolean).join(', ')),
             el('p', rec.reason || ''),
+            ...updatedNodes,
             link,
           );
           return card;

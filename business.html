@@ -16,7 +16,7 @@
     import { initNavbar, initScrollReveal } from './js/utils/ui.js';
     import { t } from './js/utils/i18n.js';
     import { enquiry, reviewForm } from './js/services/customerActions.js';
-    import { getShops, getShop, el, summary, whatsappLink } from './js/services/discoverService.js';
+    import { getShops, getShop, el, summary, whatsappLink, formatIstTimestamp, getLatestProductTimestamp } from './js/services/discoverService.js';
     const auth = await initNavbar('home');
     const box = document.getElementById('shop');
     const id = new URLSearchParams(location.search).get('id');
@@ -91,6 +91,11 @@
       if (!activeProducts.length) {
         catCard.append(el('p', t('explore.none')));
       } else {
+        const latestIso = getLatestProductTimestamp(s.products);
+        const latestFmt = formatIstTimestamp(latestIso);
+        if (latestFmt) {
+          catCard.append(el('p', `${t('explore.productsUpdated')}: ${latestFmt}`, 'nl-product-updated nl-catalogue-updated'));
+        }
         const prodGrid = el('div', null, 'nl-subsquare-grid');
         for (const p of activeProducts) {
           const item = el('article', null, 'nl-subsquare-card');
@@ -104,10 +109,13 @@
           const price = el('p', `₹${p.price}`);
           price.style.fontWeight = '700';
           price.style.margin = '0';
-          const avail = el('span', p.availability, `badge ${p.availability === 'available' ? 'badge-approved' : 'badge-pending'}`);
+          const isAvail = p.availability === 'available';
+          const avail = el('span', t(isAvail ? 'explore.available' : 'explore.unavailable'), `badge ${isAvail ? 'badge-approved' : 'badge-pending'}`);
+          const updatedFmt = formatIstTimestamp(p.updated_at || p.created_at);
+          const updatedEl = updatedFmt ? el('p', `${t('explore.lastUpdated')}: ${updatedFmt}`, 'nl-product-updated') : null;
           const foot = el('div', null, 'actions-row nl-subsquare-actions');
           foot.append(avail);
-          item.append(title, price, foot);
+          item.append(title, price, ...(updatedEl ? [updatedEl] : []), foot);
           prodGrid.append(item);
         }
         catCard.append(prodGrid);

@@ -3,7 +3,7 @@ import { initNavbar } from '../utils/ui.js';
 import { t } from '../utils/i18n.js';
 import { requireAuth } from '../auth/auth.js';
 import { getOwnerBusiness } from '../services/businessService.js';
-import { el, whatsappLink } from '../services/discoverService.js';
+import { el, whatsappLink, formatIstTimestamp } from '../services/discoverService.js';
 import {
   IMAGE_MIME_TYPES,
   RECEIPT_MIME_TYPES,
@@ -150,6 +150,18 @@ const views = {
 
     const items = await run(mine('products'));
 
+    async function updateProductRow(productId, patch) {
+      const { error } = await db
+        .from('products')
+        .update({ ...patch, updated_at: new Date().toISOString() })
+        .eq('id', productId);
+      if (error && String(error.message || '').toLowerCase().includes('updated_at')) {
+        await run(db.from('products').update(patch).eq('id', productId));
+        return;
+      }
+      if (error) { alert(error.message); throw error; }
+    }
+
     const imgDlg = el('dialog', null, 'app-dialog');
     const dlgTitle = el('h2', L('editImage'), 'card-title');
     const dlgPreview = el('img');
@@ -185,7 +197,7 @@ const views = {
         const { url, error } = await uploadPublicImage('product-images', ownerId, f);
         if (error) { dlgErr.textContent = error.message || L('uploadFailed'); return; }
         const oldUrl = editingProduct.image_url;
-        await run(db.from('products').update({ image_url: url }).eq('id', editingProduct.id));
+        await updateProductRow(editingProduct.id, { image_url: url });
         if (oldUrl && oldUrl !== url) await deleteOwnedFile('product-images', ownerId, oldUrl);
         imgDlg.close();
         await draw();
@@ -202,7 +214,7 @@ const views = {
       removeImgBtn.disabled = true;
       try {
         const oldUrl = editingProduct.image_url;
-        await run(db.from('products').update({ image_url: null }).eq('id', editingProduct.id));
+        await updateProductRow(editingProduct.id, { image_url: null });
         await deleteOwnedFile('product-images', ownerId, oldUrl);
         imgDlg.close();
         await draw();
@@ -237,10 +249,14 @@ const views = {
       }));
       await draw();
     }), imgDlg, ...list(items.map((p) => {
+      const isAvail = p.availability === 'available';
       const card = row(`${p.name}: ${money(p.price)}${p.is_active ? '' : ` (${L('inactive')})`}`,
         button('editPrice', async () => {
           const value = prompt(L('price'), p.price);
-          if (value) { await run(db.from('products').update({ price: value }).eq('id', p.id)); await draw(); }
+          if (value) { await updateProductRow(p.id, { price: value }); await draw(); }
+        }),
+        button(isAvail ? 'markUnavailable' : 'markAvailable', async () => {
+          await updateProductRow(p.id, { availability: isAvail ? 'unavailable' : 'available' }); await draw();
         }),
         button('editImage', async () => {
           editingProduct = p;
@@ -258,8 +274,15 @@ const views = {
           imgDlg.showModal();
         }),
         button(p.is_active ? 'deactivate' : 'activate', async () => {
-          await run(db.from('products').update({ is_active: !p.is_active }).eq('id', p.id)); await draw();
+          await updateProductRow(p.id, { is_active: !p.is_active }); await draw();
         }));
+      const updatedTime = formatIstTimestamp(p.updated_at || p.created_at);
+      if (updatedTime) {
+        const meta = el('p', `${L('lastUpdated')}: ${updatedTime}`, 'nl-product-updated');
+        const actRow = card.querySelector('.nl-subsquare-actions');
+        if (actRow) card.insertBefore(meta, actRow);
+        else card.append(meta);
+      }
       if (p.image_url) {
         const thumb = el('img');
         thumb.src = p.image_url;

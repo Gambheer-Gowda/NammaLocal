@@ -1,7 +1,7 @@
 import { supabase } from '../config/supabase.js';
 import { t } from '../utils/i18n.js';
 import { setAlert } from '../utils/ui.js';
-import { el, whatsappLink } from './discoverService.js';
+import { el, whatsappLink, formatIstTimestamp } from './discoverService.js';
 import { openRazorpayCheckout } from './paymentService.js';
 
 export function enquiry(shop) {
@@ -15,7 +15,11 @@ export function enquiry(shop) {
 
   const inputs = items.map((p) => {
     const wrap = el('div', null, 'field');
-    const label = el('label', `${p.name} (₹${p.price}) `);
+    const updatedFmt = formatIstTimestamp(p.updated_at || p.created_at);
+    const labelText = updatedFmt
+      ? `${p.name} (₹${p.price}) — ${t('explore.lastUpdated')}: ${updatedFmt} `
+      : `${p.name} (₹${p.price}) `;
+    const label = el('label', labelText);
     const input = el('input');
     input.type = 'number';
     input.min = '0';

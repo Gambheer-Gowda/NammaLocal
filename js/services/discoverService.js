@@ -1,5 +1,5 @@
 import { supabase } from '../config/supabase.js';
-import { t } from '../utils/i18n.js';
+import { t, getLang } from '../utils/i18n.js';
 
 const SELECT = '*, categories(name), business_hours(*), products(*), offers(*), reviews(*)';
 const approved = () => supabase.from('businesses').select(SELECT).eq('status', 'approved');
@@ -48,4 +48,37 @@ export function summary(shop) {
 export function whatsappLink(number = '') {
   const digits = String(number).replace(/\D/g, '');
   return `https://wa.me/${digits.length === 10 ? '91' : ''}${digits}`;
+}
+
+export function formatIstTimestamp(iso) {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const locale = getLang() === 'kn' ? 'kn-IN' : 'en-IN';
+  return date.toLocaleString(locale, {
+    timeZone: 'Asia/Kolkata',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+}
+
+export function getLatestProductTimestamp(products = []) {
+  const pool = products.filter((p) => p.is_active && p.availability === 'available');
+  const candidates = pool.length ? pool : products.filter((p) => p.is_active);
+  let latestMs = 0;
+  let latestIso = null;
+  for (const p of candidates) {
+    const raw = p.updated_at || p.created_at;
+    if (!raw) continue;
+    const ms = new Date(raw).getTime();
+    if (!Number.isNaN(ms) && ms > latestMs) {
+      latestMs = ms;
+      latestIso = raw;
+    }
+  }
+  return latestIso;
 }
