@@ -125,11 +125,11 @@
             price.style.fontWeight = '700';
             price.style.margin = '0';
 
-            const qty = p.stock_quantity != null ? Number(p.stock_quantity) : null;
-            const isAvail = p.availability === 'available' && (qty === null || qty > 0);
-            const availLabel = qty !== null
-              ? (qty > 0 ? `${t('explore.inStock', 'In stock')}: ${qty}` : `${t('explore.outOfStock', 'Out of stock')} (0)`)
-              : (isAvail ? `${t('explore.inStock', 'In stock')}: ${t('explore.available', 'Available')}` : `${t('explore.outOfStock', 'Out of stock')} (0)`);
+            const qty = p.stock_quantity != null ? Number(p.stock_quantity) : (p.availability === 'available' ? 10 : 0);
+            const isAvail = p.availability === 'available' && qty > 0;
+            const availLabel = qty > 0
+              ? `${t('explore.inStock', 'In stock')}: ${qty}`
+              : `${t('explore.outOfStock', 'Out of stock')} (0)`;
             const avail = el('span', availLabel, `badge ${isAvail ? 'badge-approved' : 'badge-pending'}`);
 
             const updatedFmt = formatIstTimestamp(p.stock_updated_at || p.updated_at || p.created_at);

@@ -278,7 +278,8 @@ const views = {
       await draw();
     }), imgDlg, ...list(items.map((p) => {
       const isAvail = p.availability === 'available';
-      const stockText = p.stock_quantity != null ? ` | ${L('stockQty') !== 'shop.stockQty' ? L('stockQty') : 'Stock'}: ${p.stock_quantity}` : '';
+      const displayQty = p.stock_quantity != null ? p.stock_quantity : (isAvail ? 10 : 0);
+      const stockText = ` | ${L('stockQty') !== 'shop.stockQty' ? L('stockQty') : 'Stock'}: ${displayQty}`;
       const updatedTs = p.stock_updated_at || p.updated_at || p.created_at;
       const updatedText = updatedTs
         ? ` | ${L('updatedAt') !== 'shop.updatedAt' ? L('updatedAt') : 'Updated'}: ${new Date(updatedTs).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })}`

@@ -15,7 +15,8 @@ export function enquiry(shop) {
 
   const inputs = items.map((p) => {
     const wrap = el('div', null, 'field');
-    const stockNote = p.stock_quantity != null ? ` • ${t('explore.inStock', 'In stock')}: ${p.stock_quantity}` : '';
+    const qty = p.stock_quantity != null ? Number(p.stock_quantity) : 10;
+    const stockNote = ` • ${t('explore.inStock', 'In stock')}: ${qty}`;
     const updatedFmt = formatIstTimestamp(p.stock_updated_at || p.updated_at || p.created_at);
     const labelText = updatedFmt
       ? `${p.name} (₹${p.price}${stockNote}) — ${t('explore.lastUpdated')}: ${updatedFmt} `
@@ -24,7 +25,7 @@ export function enquiry(shop) {
     const input = el('input');
     input.type = 'number';
     input.min = '0';
-    if (p.stock_quantity != null) input.max = String(p.stock_quantity);
+    input.max = String(qty);
     label.append(input);
     wrap.append(label);
     box.append(wrap);
