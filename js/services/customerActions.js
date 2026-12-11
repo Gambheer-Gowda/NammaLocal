@@ -99,12 +99,16 @@ export function enquiry(shop) {
         description: lines.join(', ').slice(0, 250),
       });
       if (res.ok) {
-        await supabase.rpc('decrement_product_stock', {
-          p_items: picked.map((x) => ({
-            product_id: x.p.id,
-            quantity: parseInt(x.input.value, 10),
-          })),
-        }).catch(() => {});
+        try {
+          await supabase.rpc('decrement_product_stock', {
+            p_items: picked.map((x) => ({
+              product_id: x.p.id,
+              quantity: parseInt(x.input.value, 10),
+            })),
+          });
+        } catch {
+          // Ignore RPC error if migration has not been applied yet
+        }
 
         for (const x of picked) {
           const bought = parseInt(x.input.value, 10) || 0;
