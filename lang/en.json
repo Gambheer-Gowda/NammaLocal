@@ -448,7 +448,9 @@
     "total": "Total",
     "payRazorpay": "Pay with UPI",
     "paymentSuccess": "Payment successful! Reference ID",
-    "upiRedirect": "You will be redirected to your UPI app."
+    "upiRedirect": "You will be redirected to your UPI app.",
+    "insufficientStock": "Stock is not that much for",
+    "availableCount": "available"
   },
   "about": {
     "title": "About NammaLocal",

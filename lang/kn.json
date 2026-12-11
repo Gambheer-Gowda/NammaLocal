@@ -457,7 +457,9 @@
     "total": "ಒಟ್ಟು",
     "payRazorpay": "UPI ಮೂಲಕ ಪಾವತಿಸಿ",
     "paymentSuccess": "ಪಾವತಿ ಯಶಸ್ವಿಯಾಗಿದೆ! ರೆಫರೆನ್ಸ್ ಐಡಿ",
-    "upiRedirect": "ನಿಮ್ಮನ್ನು UPI ಆ್ಯಪ್‌ಗೆ ಮರುನಿರ್ದೇಶಿಸಲಾಗುತ್ತದೆ."
+    "upiRedirect": "ನಿಮ್ಮನ್ನು UPI ಆ್ಯಪ್‌ಗೆ ಮರುನಿರ್ದೇಶಿಸಲಾಗುತ್ತದೆ.",
+    "insufficientStock": "ಅಷ್ಟು ಸ್ಟಾಕ್ ಲಭ್ಯವಿಲ್ಲ:",
+    "availableCount": "ಲಭ್ಯ"
   },
   "about": {
     "title": "ನಮ್ಮಲೋಕಲ್ ಬಗ್ಗೆ",
