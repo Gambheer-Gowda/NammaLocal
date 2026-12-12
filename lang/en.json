@@ -107,7 +107,10 @@
     "tileCatalogueDesc": "Manage products, prices, offers, and shop QR.",
     "tileInsightsLabel": "Analytics & Ledger",
     "tileInsightsDesc": "Track charts, udhaar balances, and expenses.",
-    "locationHeading": "Location & About"
+    "locationHeading": "Location & About",
+    "closeShopNow": "Close Shop Now",
+    "reopenShop": "Reopen Shop (Follow Schedule)",
+    "tempClosedNotice": "Temporarily Closed"
   },
   "roles": {
     "customer": "Customer",
@@ -168,6 +171,7 @@
     "licenseRequired": "Please upload your retail shop license photo.",
     "invalidFileSize": "File must be 5 MB or smaller.",
     "hoursHeading": "Opening & Closing Hours",
+    "tempClosedLabel": "Temporarily Close Shop Now (keep normal schedule)",
     "closedLabel": "Closed",
     "opensLabel": "Opens",
     "closesLabel": "Closes",

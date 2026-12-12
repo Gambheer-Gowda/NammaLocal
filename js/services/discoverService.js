@@ -35,7 +35,7 @@ export function isOpen(hours = []) {
 }
 
 export function summary(shop) {
-  const open = isOpen(shop.business_hours);
+  const open = !shop.is_temporarily_closed && isOpen(shop.business_hours);
   const seen = (shop.reviews || []).filter((r) => !r.is_hidden);
   const rating = seen.length
     ? `★ ${(seen.reduce((s, r) => s + r.rating, 0) / seen.length).toFixed(1)} (${seen.length})`

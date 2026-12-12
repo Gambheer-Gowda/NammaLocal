@@ -193,6 +193,10 @@
               </div>
 
               <h3 data-i18n="business.hoursHeading">Opening &amp; Closing Hours</h3>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: var(--space-3);">
+                <span id="temp-close-status" class="badge badge-pending" data-i18n="dashboard.tempClosedNotice" hidden>Temporarily Closed</span>
+                <button id="toggle-temp-close-btn" type="button" class="btn btn-secondary btn-sm"></button>
+              </div>
               <div id="biz-hours-list" class="hours-list"></div>
             </section>
           </div>
@@ -205,7 +209,7 @@
     import { initNavbar, setAlert, getTheme, applyTheme as setGlobalTheme } from '../js/utils/ui.js';
     import { t } from '../js/utils/i18n.js';
     import { requireAuth, logoutUser } from '../js/auth/auth.js';
-    import { getOwnerBusiness } from '../js/services/businessService.js';
+    import { getOwnerBusiness, setShopTemporaryClosed } from '../js/services/businessService.js';
 
     const themeToggle = document.getElementById('theme-toggle');
     const themeIconWrap = document.getElementById('theme-toggle-icon');
@@ -320,6 +324,35 @@
       tileEditLink.textContent = t(editKey);
 
       const hoursList = document.getElementById('biz-hours-list');
+      const tempStatusBadge = document.getElementById('temp-close-status');
+      const toggleTempBtn = document.getElementById('toggle-temp-close-btn');
+      const isTempClosed = Boolean(biz.is_temporarily_closed);
+      if (tempStatusBadge) {
+        tempStatusBadge.hidden = !isTempClosed;
+        tempStatusBadge.textContent = t('dashboard.tempClosedNotice', 'Temporarily Closed');
+      }
+      if (toggleTempBtn) {
+        const btnKey = isTempClosed ? 'dashboard.reopenShop' : 'dashboard.closeShopNow';
+        toggleTempBtn.setAttribute('data-i18n', btnKey);
+        toggleTempBtn.textContent = t(btnKey, isTempClosed ? 'Reopen Shop (Follow Schedule)' : 'Close Shop Now');
+        if (!toggleTempBtn.dataset.bound) {
+          toggleTempBtn.dataset.bound = '1';
+          toggleTempBtn.addEventListener('click', async () => {
+            if (!currentBusiness) return;
+            toggleTempBtn.disabled = true;
+            setAlert(errorEl, '');
+            const nextClosed = !Boolean(currentBusiness.is_temporarily_closed);
+            const { data: updated, error: toggleErr } = await setShopTemporaryClosed(currentBusiness.id, nextClosed);
+            toggleTempBtn.disabled = false;
+            if (toggleErr) {
+              setAlert(errorEl, toggleErr.message || t('auth.errorGeneric'), 'error');
+              return;
+            }
+            currentBusiness = { ...currentBusiness, is_temporarily_closed: Boolean(updated?.is_temporarily_closed ?? nextClosed) };
+            renderBusiness(currentBusiness);
+          });
+        }
+      }
       hoursList.textContent = '';
       const hoursMap = new Map((biz.business_hours || []).map((h) => [h.day, h]));
       for (let d = 0; d <= 6; d += 1) {

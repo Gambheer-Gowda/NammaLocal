@@ -127,6 +127,10 @@
           </div>
 
           <h2 data-i18n="business.hoursHeading">Opening &amp; Closing Hours</h2>
+          <label class="hours-closed-toggle" style="margin-bottom: var(--space-3); display: inline-flex; align-items: center; gap: 0.5rem;">
+            <input type="checkbox" id="is_temporarily_closed">
+            <span data-i18n="business.tempClosedLabel">Temporarily Close Shop Now (keep normal schedule)</span>
+          </label>
           <div id="hours-container" class="hours-list"></div>
 
           <div class="actions-row">
@@ -366,6 +370,7 @@
           image_url: imageUrl,
           geo_tag_photo_url: geoTagPhotoUrl,
           license_photo_url: licensePhotoUrl,
+          is_temporarily_closed: Boolean(document.getElementById('is_temporarily_closed')?.checked),
         };
 
         if (!existingBiz) {
@@ -446,6 +451,8 @@
       form.description.value = biz.description || '';
       form.latitude.value = biz.latitude ?? '';
       form.longitude.value = biz.longitude ?? '';
+      const tempClosedEl = document.getElementById('is_temporarily_closed');
+      if (tempClosedEl) tempClosedEl.checked = Boolean(biz.is_temporarily_closed);
 
       if (biz.image_url) {
         const previewBox = document.getElementById('image-preview-box');

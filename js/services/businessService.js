@@ -45,11 +45,11 @@ export async function uploadBusinessImage(userId, file) {
 
 function isMissingVerificationColumn(err) {
   const msg = String(err?.message || '').toLowerCase();
-  return msg.includes('geo_tag_photo_url') || msg.includes('license_photo_url');
+  return msg.includes('geo_tag_photo_url') || msg.includes('license_photo_url') || msg.includes('is_temporarily_closed');
 }
 
 function stripVerificationColumns(payload) {
-  const { geo_tag_photo_url, license_photo_url, ...rest } = payload;
+  const { geo_tag_photo_url, license_photo_url, is_temporarily_closed, ...rest } = payload;
   return rest;
 }
 
@@ -153,6 +153,17 @@ export async function resubmitBusiness(businessId) {
   const { data, error } = await supabase.rpc('resubmit_business', {
     business_id: businessId,
   });
+
+  return { data, error };
+}
+
+export async function setShopTemporaryClosed(businessId, isClosed) {
+  const { data, error } = await supabase
+    .from('businesses')
+    .update({ is_temporarily_closed: Boolean(isClosed) })
+    .eq('id', businessId)
+    .select()
+    .single();
 
   return { data, error };
 }
